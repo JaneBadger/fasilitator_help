@@ -19,7 +19,7 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   Search, Clock, Users, ChevronRight, ChevronDown, ChevronUp, Zap,
   BookOpen, Lightbulb, Blocks, Sparkles, CheckCircle2, Loader2,
-  Target, ListOrdered, Eye, ArrowRight,
+  Target, ListOrdered, Eye,
 } from "lucide-react";
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
@@ -292,37 +292,49 @@ function ScenarioCard({ scenario }: { scenario: Scenario }) {
         </div>
       </CardHeader>
 
-      {/* Block timeline strip */}
+      {/* Vertical block list */}
       <CardContent className="pt-0">
-        <div className="flex items-center gap-1 mb-3 overflow-x-auto pb-1">
-          {scenario.blocks.map((block, i) => {
-            const colors = BLOCK_ACCENT_COLORS[i % BLOCK_ACCENT_COLORS.length];
-            return (
-              <div key={i} className="flex items-center gap-1 shrink-0">
-                <div className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border ${colors.border} ${colors.bg}`}>
-                  <span className={`text-xs font-bold w-4 h-4 rounded flex items-center justify-center ${colors.num}`}>{i + 1}</span>
-                  <span className="text-xs font-medium whitespace-nowrap max-w-[90px] truncate">{block.title}</span>
-                  <span className="text-xs text-muted-foreground whitespace-nowrap">{block.duration}</span>
+        <div className="relative mb-3">
+          {/* vertical connector line */}
+          <div className="absolute left-[18px] top-0 bottom-0 w-px bg-border/60" aria-hidden />
+          <div className="space-y-1.5">
+            {scenario.blocks.map((block, i) => {
+              const colors = BLOCK_ACCENT_COLORS[i % BLOCK_ACCENT_COLORS.length];
+              return (
+                <div key={i} className="flex items-center gap-3 relative">
+                  <span className={`relative z-10 text-xs font-bold w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border-2 ${colors.border} ${colors.bg} ${colors.num}`}>
+                    {i + 1}
+                  </span>
+                  <div className="flex-1 flex items-center justify-between gap-2 bg-white/60 border border-border/40 rounded-lg px-3 py-2 min-w-0">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="text-sm font-semibold truncate leading-tight">{block.title}</span>
+                      <span className={`hidden sm:inline-flex text-xs px-1.5 py-0.5 rounded-full font-medium shrink-0 ${colors.badge}`}>
+                        {block.framework}
+                      </span>
+                    </div>
+                    <span className="flex items-center gap-1 text-xs text-muted-foreground shrink-0">
+                      <Clock className="w-3 h-3" />{block.duration}
+                    </span>
+                  </div>
                 </div>
-                {i < scenario.blocks.length - 1 && <ArrowRight className="w-3 h-3 text-muted-foreground shrink-0" />}
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
 
         <Button variant="outline" size="sm" className="w-full mb-3" onClick={() => setExpanded(!expanded)}>
           {expanded
-            ? <><ChevronUp className="w-4 h-4 mr-1.5" />Скрыть подробности блоков</>
+            ? <><ChevronUp className="w-4 h-4 mr-1.5" />Свернуть детали блоков</>
             : <><ChevronDown className="w-4 h-4 mr-1.5" />Раскрыть все {scenario.blocks.length} блока со шагами</>}
         </Button>
 
         {expanded && (
-          <div className="space-y-3">
+          <div className="space-y-3 mb-3">
             {scenario.blocks.map((block, i) => <SBlockCard key={i} block={block} index={i} />)}
           </div>
         )}
 
-        <div className="flex flex-wrap gap-1.5 mt-3">
+        <div className="flex flex-wrap gap-1.5">
           {scenario.tags.map((tag) => <Badge key={tag} variant="secondary" className="text-xs">{tag}</Badge>)}
         </div>
       </CardContent>
