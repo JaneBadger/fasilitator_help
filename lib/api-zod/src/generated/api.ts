@@ -22,6 +22,10 @@ export const GenerateSessionBody = zod.object({
   briefTranscription: zod.string().describe("Transcription\/расшифровка брифа"),
   brief: zod.string().describe("The brief itself\/сам бриф"),
   sessionWishes: zod.string().describe("Session wishes\/пожелания по сессии"),
+  sessionType: zod
+    .string()
+    .optional()
+    .describe("Type of session (e.g. teambuilding, strategic, creative)"),
 });
 
 export const GenerateSessionResponse = zod.object({
@@ -45,6 +49,38 @@ export const GenerateSessionResponse = zod.object({
       icon: zod.string().describe("Icon name for the block type"),
     }),
   ),
+});
+
+/**
+ * @summary AI decomposition of LSP key question
+ */
+export const LspDecomposeBody = zod.object({
+  teamContext: zod.string().describe("Description of team and situation"),
+  keyQuestion: zod.string().describe("The main LSP challenge\/question"),
+  sessionGoal: zod.string().describe("What the session should achieve"),
+  participantsCount: zod.string().optional().describe("Number of participants"),
+  duration: zod.string().optional().describe("Session duration"),
+});
+
+export const LspDecomposeResponse = zod.object({
+  sessionTitle: zod.string(),
+  keyInsight: zod.string().describe("AI insight about the key question"),
+  subQuestions: zod
+    .array(zod.string())
+    .describe("Decomposed sub-questions from the key question"),
+  buildChallenges: zod.array(
+    zod.object({
+      phase: zod
+        .string()
+        .describe("Phase name (e.g. Разминка, Индивидуальная модель)"),
+      question: zod.string().describe("The build challenge question"),
+      duration: zod.string(),
+      instructions: zod.string(),
+      debrief: zod.string().describe("Debrief questions after the build"),
+    }),
+  ),
+  facilitatorTips: zod.array(zod.string()),
+  materials: zod.array(zod.string()),
 });
 
 /**

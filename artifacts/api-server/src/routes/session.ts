@@ -154,18 +154,20 @@ sessionRouter.post("/session/generate", async (req, res) => {
     return;
   }
 
-  const { briefTranscription, brief, sessionWishes } = parsed.data;
+  const { briefTranscription, brief, sessionWishes, sessionType } = parsed.data;
 
-  const userContent = `BRIEF TRANSCRIPTION:
+  const userContent = `ТИП СЕССИИ: ${sessionType ?? "не указан"}
+
+РАСШИФРОВКА БРИФА:
 ${briefTranscription}
 
-BRIEF:
+БРИФ:
 ${brief}
 
-SESSION WISHES:
+ПОЖЕЛАНИЯ ПО СЕССИИ:
 ${sessionWishes}
 
-Please generate a structured Miro session plan based on these materials.`;
+Сгенерируй структурированный план фасилитационной сессии на русском языке. Учти тип сессии при выборе методологий и блоков.`;
 
   const completion = await openai.chat.completions.create({
     model: "gpt-5.1",

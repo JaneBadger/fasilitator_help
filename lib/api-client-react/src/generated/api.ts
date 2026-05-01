@@ -20,6 +20,8 @@ import type {
   ApiError,
   GenerateSessionBody,
   HealthStatus,
+  LspDecomposeBody,
+  LspDecomposeResult,
   SaveSessionBody,
   SavedSession,
   SessionStructure,
@@ -194,6 +196,92 @@ export const useGenerateSession = <
   TContext
 > => {
   return useMutation(getGenerateSessionMutationOptions(options));
+};
+
+/**
+ * @summary AI decomposition of LSP key question
+ */
+export const getLspDecomposeUrl = () => {
+  return `/api/lsp/decompose`;
+};
+
+export const lspDecompose = async (
+  lspDecomposeBody: LspDecomposeBody,
+  options?: RequestInit,
+): Promise<LspDecomposeResult> => {
+  return customFetch<LspDecomposeResult>(getLspDecomposeUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(lspDecomposeBody),
+  });
+};
+
+export const getLspDecomposeMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof lspDecompose>>,
+    TError,
+    { data: BodyType<LspDecomposeBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof lspDecompose>>,
+  TError,
+  { data: BodyType<LspDecomposeBody> },
+  TContext
+> => {
+  const mutationKey = ["lspDecompose"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof lspDecompose>>,
+    { data: BodyType<LspDecomposeBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return lspDecompose(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type LspDecomposeMutationResult = NonNullable<
+  Awaited<ReturnType<typeof lspDecompose>>
+>;
+export type LspDecomposeMutationBody = BodyType<LspDecomposeBody>;
+export type LspDecomposeMutationError = ErrorType<unknown>;
+
+/**
+ * @summary AI decomposition of LSP key question
+ */
+export const useLspDecompose = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof lspDecompose>>,
+    TError,
+    { data: BodyType<LspDecomposeBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof lspDecompose>>,
+  TError,
+  { data: BodyType<LspDecomposeBody> },
+  TContext
+> => {
+  return useMutation(getLspDecomposeMutationOptions(options));
 };
 
 /**

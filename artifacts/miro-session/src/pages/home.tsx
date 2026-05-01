@@ -17,10 +17,22 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input";
 import { Loader2, Wand2, Save, ArrowRight, BookOpen, Clock, Users } from "lucide-react";
 
+const SESSION_TYPES = [
+  { value: "командообразование", label: "Командообразование", emoji: "🤝" },
+  { value: "стратегическая", label: "Стратегическая", emoji: "🎯" },
+  { value: "решение болей", label: "Решение болей", emoji: "🔍" },
+  { value: "генерация идей", label: "Генерация идей", emoji: "💡" },
+  { value: "ретроспектива", label: "Ретроспектива", emoji: "🔄" },
+  { value: "принятие решений", label: "Принятие решений", emoji: "⚖️" },
+  { value: "планирование", label: "Планирование", emoji: "📋" },
+  { value: "kickoff", label: "Kickoff / Запуск", emoji: "🚀" },
+];
+
 const generateSchema = z.object({
   briefTranscription: z.string().min(1, "Введите расшифровку брифа"),
   brief: z.string().min(1, "Введите бриф"),
   sessionWishes: z.string().min(1, "Введите пожелания по сессии"),
+  sessionType: z.string().optional(),
 });
 
 const saveSchema = z.object({
@@ -42,6 +54,7 @@ export default function Home() {
       briefTranscription: "",
       brief: "",
       sessionWishes: "",
+      sessionType: "",
     },
   });
 
@@ -57,7 +70,14 @@ export default function Home() {
 
   const onSubmit = (data: z.infer<typeof generateSchema>) => {
     generateMutation.mutate(
-      { data },
+      {
+        data: {
+          briefTranscription: data.briefTranscription,
+          brief: data.brief,
+          sessionWishes: data.sessionWishes,
+          sessionType: data.sessionType || undefined,
+        },
+      },
       {
         onSuccess: (result) => {
           setStructure(result);
@@ -145,6 +165,39 @@ export default function Home() {
           <CardContent>
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+
+                {/* Session Type Selector */}
+                <FormField
+                  control={form.control}
+                  name="sessionType"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-base font-semibold">Тип сессии</FormLabel>
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-1">
+                        {SESSION_TYPES.map((type) => (
+                          <button
+                            key={type.value}
+                            type="button"
+                            onClick={() =>
+                              field.onChange(
+                                field.value === type.value ? "" : type.value
+                              )
+                            }
+                            className={`flex items-center gap-2 px-3 py-2.5 rounded-lg border text-sm font-medium transition-all text-left ${
+                              field.value === type.value
+                                ? "bg-primary text-primary-foreground border-primary shadow-sm"
+                                : "bg-muted/30 border-border hover:bg-muted hover:border-primary/40"
+                            }`}
+                          >
+                            <span className="text-base leading-none">{type.emoji}</span>
+                            <span className="leading-tight">{type.label}</span>
+                          </button>
+                        ))}
+                      </div>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <FormField

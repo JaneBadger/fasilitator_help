@@ -13,4 +13,6 @@ export interface GenerateSessionBody {
   brief: string;
   /** Session wishes/пожелания по сессии */
   sessionWishes: string;
+  /** Type of session (e.g. teambuilding, strategic, creative) */
+  sessionType?: string;
 }

@@ -12,6 +12,8 @@ tags:
     description: Health operations
   - name: session
     description: Session structure generation
+  - name: lsp
+    description: LEGO Serious Play planning
 paths:
   /healthz:
     get:
@@ -50,6 +52,24 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiError"
+  /lsp/decompose:
+    post:
+      operationId: lspDecompose
+      tags: [lsp]
+      summary: AI decomposition of LSP key question
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LspDecomposeBody"
+      responses:
+        "200":
+          description: Decomposed LSP plan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LspDecomposeResult"
   /session/history:
     get:
       operationId: listSessions
@@ -145,10 +165,89 @@ components:
         sessionWishes:
           type: string
           description: Session wishes/пожелания по сессии
+        sessionType:
+          type: string
+          description: Type of session (e.g. teambuilding, strategic, creative)
       required:
         - briefTranscription
         - brief
         - sessionWishes
+    LspDecomposeBody:
+      type: object
+      properties:
+        teamContext:
+          type: string
+          description: Description of team and situation
+        keyQuestion:
+          type: string
+          description: The main LSP challenge/question
+        sessionGoal:
+          type: string
+          description: What the session should achieve
+        participantsCount:
+          type: string
+          description: Number of participants
+        duration:
+          type: string
+          description: Session duration
+      required:
+        - teamContext
+        - keyQuestion
+        - sessionGoal
+    LspBuildChallenge:
+      type: object
+      properties:
+        phase:
+          type: string
+          description: Phase name (e.g. Разминка, Индивидуальная модель)
+        question:
+          type: string
+          description: The build challenge question
+        duration:
+          type: string
+        instructions:
+          type: string
+        debrief:
+          type: string
+          description: Debrief questions after the build
+      required:
+        - phase
+        - question
+        - duration
+        - instructions
+        - debrief
+    LspDecomposeResult:
+      type: object
+      properties:
+        sessionTitle:
+          type: string
+        keyInsight:
+          type: string
+          description: AI insight about the key question
+        subQuestions:
+          type: array
+          items:
+            type: string
+          description: Decomposed sub-questions from the key question
+        buildChallenges:
+          type: array
+          items:
+            $ref: "#/components/schemas/LspBuildChallenge"
+        facilitatorTips:
+          type: array
+          items:
+            type: string
+        materials:
+          type: array
+          items:
+            type: string
+      required:
+        - sessionTitle
+        - keyInsight
+        - subQuestions
+        - buildChallenges
+        - facilitatorTips
+        - materials
     SessionBlock:
       type: object
       properties:

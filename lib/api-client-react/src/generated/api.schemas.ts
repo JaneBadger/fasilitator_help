@@ -16,6 +16,43 @@ export interface GenerateSessionBody {
   brief: string;
   /** Session wishes/пожелания по сессии */
   sessionWishes: string;
+  /** Type of session (e.g. teambuilding, strategic, creative) */
+  sessionType?: string;
+}
+
+export interface LspDecomposeBody {
+  /** Description of team and situation */
+  teamContext: string;
+  /** The main LSP challenge/question */
+  keyQuestion: string;
+  /** What the session should achieve */
+  sessionGoal: string;
+  /** Number of participants */
+  participantsCount?: string;
+  /** Session duration */
+  duration?: string;
+}
+
+export interface LspBuildChallenge {
+  /** Phase name (e.g. Разминка, Индивидуальная модель) */
+  phase: string;
+  /** The build challenge question */
+  question: string;
+  duration: string;
+  instructions: string;
+  /** Debrief questions after the build */
+  debrief: string;
+}
+
+export interface LspDecomposeResult {
+  sessionTitle: string;
+  /** AI insight about the key question */
+  keyInsight: string;
+  /** Decomposed sub-questions from the key question */
+  subQuestions: string[];
+  buildChallenges: LspBuildChallenge[];
+  facilitatorTips: string[];
+  materials: string[];
 }
 
 export interface SessionBlock {
