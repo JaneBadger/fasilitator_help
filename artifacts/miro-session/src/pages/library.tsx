@@ -342,8 +342,8 @@ function ScenariosTab() {
   const filtered = activeCategory ? scenarios.filter((s) => s.category === activeCategory) : scenarios;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap gap-2">
+    <div className="space-y-5">
+      <div className="flex flex-wrap gap-1.5">
         <Button variant={activeCategory === null ? "default" : "outline"} size="sm" onClick={() => setActiveCategory(null)}>Все</Button>
         {categories.map((cat) => (
           <Button key={cat} variant={activeCategory === cat ? "default" : "outline"} size="sm"
@@ -351,7 +351,7 @@ function ScenariosTab() {
         ))}
       </div>
       {isLoading && <div className="text-center text-muted-foreground py-12">Загрузка сценариев...</div>}
-      <div className="grid gap-5">
+      <div className="max-w-2xl space-y-4">
         {filtered.map((scenario) => <ScenarioCard key={scenario.id} scenario={scenario} />)}
       </div>
     </div>

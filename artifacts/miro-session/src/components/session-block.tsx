@@ -307,13 +307,18 @@ export function SessionBlock({
         )}
       </div>
 
-      {/* Frame illustration */}
-      <div
-        className="mx-4 mb-1 rounded-lg overflow-hidden border border-border/30"
-        style={{ height: 110 }}
-      >
-        {illustration}
-      </div>
+      {/* Frame illustration — full-width Miro board preview */}
+      {illustration && (
+        <div className="border-t border-b border-border/20 bg-[#f8f9fa]">
+          <div className="flex items-center gap-1.5 px-4 py-1.5 border-b border-border/10 bg-white/60">
+            <span className="text-[10px] font-semibold text-muted-foreground/70 uppercase tracking-widest">Схема доски Miro</span>
+            <span className="text-[10px] text-muted-foreground/50">— {displayBlock.framework}</span>
+          </div>
+          <div style={{ height: 190 }}>
+            {illustration}
+          </div>
+        </div>
+      )}
 
       {/* Collapsible sections */}
       <div className="border-t border-border/40 mt-1">

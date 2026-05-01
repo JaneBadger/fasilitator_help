@@ -11,6 +11,28 @@ function StickyNote({ x, y, w = 36, h = 32, color, lines = 2, rotate = 0 }: { x:
   );
 }
 
+function StickyLabel({ x, y, w = 54, h = 36, color, text, subtext, fontSize = 6.5, rotate = 0 }: {
+  x: number; y: number; w?: number; h?: number; color: string;
+  text: string; subtext?: string; fontSize?: number; rotate?: number;
+}) {
+  return (
+    <g transform={`rotate(${rotate}, ${x + w / 2}, ${y + h / 2})`}>
+      <rect x={x} y={y} width={w} height={h} rx={3} fill={color} opacity={0.9} />
+      <text x={x + w / 2} y={y + h / 2 + (subtext ? 0 : 2.5)} textAnchor="middle" fontSize={fontSize} fill="rgba(0,0,0,0.72)" fontWeight="600">{text}</text>
+      {subtext && <text x={x + w / 2} y={y + h / 2 + fontSize + 1} textAnchor="middle" fontSize={Math.max(5, fontSize - 1.5)} fill="rgba(0,0,0,0.45)">{subtext}</text>}
+    </g>
+  );
+}
+
+function ZoneHeader({ x, y, w, h = 16, label, color }: { x: number; y: number; w: number; h?: number; label: string; color: string }) {
+  return (
+    <>
+      <rect x={x} y={y} width={w} height={h} rx={4} fill={color} />
+      <text x={x + w / 2} y={y + h / 2 + 3.5} textAnchor="middle" fontSize={7.5} fill="white" fontWeight="bold">{label}</text>
+    </>
+  );
+}
+
 function ColumnHeader({ x, y, w, label, color }: { x: number; y: number; w: number; label: string; color: string }) {
   return (
     <>
@@ -38,40 +60,42 @@ const BG = "#f8f9fa";
 
 export function BrainstormIllustration({ color = "#45B7D1" }: FrameIllustrationProps) {
   return (
-    <svg viewBox="0 0 200 110" className="w-full h-full">
-      <rect width={200} height={110} fill={BG} rx={6} />
-      <text x={100} y={18} textAnchor="middle" fontSize={9} fill="#888" fontWeight="bold">КАК МЫ МОЖЕМ...?</text>
-      <rect x={30} y={25} width={140} height={14} rx={3} fill="#e8f4f8" stroke={color} strokeWidth={1} />
-      <text x={100} y={35} textAnchor="middle" fontSize={7.5} fill={color}>Вопрос для брейншторма</text>
-      <StickyNote x={18} y={46} color="#FFD93D" lines={2} rotate={-4} />
-      <StickyNote x={58} y={44} color="#FF6B6B" lines={2} rotate={2} />
-      <StickyNote x={98} y={47} color="#4ECDC4" lines={2} rotate={-2} />
-      <StickyNote x={138} y={45} color="#96CEB4" lines={2} rotate={3} />
-      <StickyNote x={36} y={82} color="#A88BEB" lines={2} rotate={2} />
-      <StickyNote x={80} y={80} color="#FFD93D" lines={2} rotate={-3} />
-      <StickyNote x={122} y={83} color="#FF8E53" lines={2} rotate={1} />
+    <svg viewBox="0 0 200 120" className="w-full h-full">
+      <rect width={200} height={120} fill={BG} rx={6} />
+      <ZoneHeader x={8} y={6} w={184} h={15} label="МОЗГОВОЙ ШТУРМ — по 1 идее на стикер" color={color} />
+      <text x={100} y={32} textAnchor="middle" fontSize={7} fill="#777">🟡 жёлтый = идеи · 🔴 красный = проблемы · 🟢 зелёный = решения</text>
+      <StickyLabel x={8}  y={38} w={44} h={30} color="#FFD93D" text="Идея А" subtext="что если..." rotate={-3} />
+      <StickyLabel x={56} y={36} w={44} h={30} color="#FF6B6B" text="Боль" subtext="мешает..." rotate={2} />
+      <StickyLabel x={104} y={38} w={44} h={30} color="#4ECDC4" text="Решение" subtext="попробовать..." rotate={-2} />
+      <StickyLabel x={150} y={37} w={44} h={30} color="#96CEB4" text="Идея Б" subtext="можно..." rotate={3} />
+      <StickyLabel x={28}  y={74} w={44} h={30} color="#A88BEB" text="Идея В" subtext="а что если..." rotate={2} />
+      <StickyLabel x={80}  y={72} w={44} h={30} color="#FFD93D" text="Риск" subtext="осторожно..." rotate={-2} />
+      <StickyLabel x={130} y={75} w={44} h={30} color="#FF8E53" text="Идея Г" subtext="+1" rotate={1} />
     </svg>
   );
 }
 
 export function AffinityMapIllustration({ color = "#4ECDC4" }: FrameIllustrationProps) {
   return (
-    <svg viewBox="0 0 200 110" className="w-full h-full">
-      <rect width={200} height={110} fill={BG} rx={6} />
-      <ColumnHeader x={10} y={8} w={54} label="Тема 1" color="#FF6B6B" />
-      <ColumnHeader x={73} y={8} w={54} label="Тема 2" color={color} />
-      <ColumnHeader x={136} y={8} w={54} label="Тема 3" color="#9B59B6" />
-      <StickyNote x={12} y={32} color="#FF6B6B" w={30} h={24} lines={2} />
-      <StickyNote x={46} y={32} color="#FF6B6B" w={30} h={24} lines={2} />
-      <StickyNote x={12} y={60} color="#FF6B6B" w={30} h={24} lines={1} />
-      <StickyNote x={46} y={60} color="#FF6B6B" w={30} h={24} lines={2} />
-      <StickyNote x={75} y={32} color={color} w={30} h={24} lines={2} />
-      <StickyNote x={109} y={32} color={color} w={30} h={24} lines={1} />
-      <StickyNote x={75} y={60} color={color} w={30} h={24} lines={2} />
-      <StickyNote x={138} y={32} color="#9B59B6" w={30} h={24} lines={2} />
-      <StickyNote x={172} y={32} color="#9B59B6" w={22} h={24} lines={1} />
-      <StickyNote x={138} y={60} color="#9B59B6" w={30} h={24} lines={2} />
-      <StickyNote x={138} y={88} color="#9B59B6" w={30} h={18} lines={1} />
+    <svg viewBox="0 0 200 120" className="w-full h-full">
+      <rect width={200} height={120} fill={BG} rx={6} />
+      <ZoneHeader x={8} y={6} w={184} h={15} label="КАРТА СХОДСТВА — группировка идей по темам" color={color} />
+      <ZoneHeader x={10} y={26} w={58} h={14} label="🔴 Процессы" color="#FF6B6B" />
+      <ZoneHeader x={72} y={26} w={58} h={14} label="🔵 Коммуникация" color={color} />
+      <ZoneHeader x={134} y={26} w={58} h={14} label="🟣 Культура" color="#9B59B6" />
+      <StickyLabel x={12}  y={44} w={26} h={20} color="#FFADAD" text="Процесс А" fontSize={5} />
+      <StickyLabel x={42}  y={44} w={26} h={20} color="#FFADAD" text="Процесс Б" fontSize={5} />
+      <StickyLabel x={12}  y={68} w={26} h={20} color="#FFADAD" text="Автомат." fontSize={5} />
+      <StickyLabel x={42}  y={68} w={26} h={20} color="#FFADAD" text="Ручная раб." fontSize={5} />
+      <StickyLabel x={12}  y={92} w={26} h={20} color="#FFADAD" text="Дедлайны" fontSize={5} />
+      <StickyLabel x={74}  y={44} w={26} h={20} color="#ADE8F4" text="Митинги" fontSize={5} />
+      <StickyLabel x={104} y={44} w={26} h={20} color="#ADE8F4" text="Slack" fontSize={5} />
+      <StickyLabel x={74}  y={68} w={26} h={20} color="#ADE8F4" text="Фидбэк" fontSize={5} />
+      <StickyLabel x={104} y={68} w={26} h={20} color="#ADE8F4" text="1:1" fontSize={5} />
+      <StickyLabel x={136} y={44} w={26} h={20} color="#E8DAEF" text="Ценности" fontSize={5} />
+      <StickyLabel x={164} y={44} w={26} h={20} color="#E8DAEF" text="Доверие" fontSize={5} />
+      <StickyLabel x={136} y={68} w={26} h={20} color="#E8DAEF" text="Нормы" fontSize={5} />
+      <StickyLabel x={164} y={68} w={26} h={20} color="#E8DAEF" text="Ритмы" fontSize={5} />
     </svg>
   );
 }
@@ -152,40 +176,48 @@ export function ActionPlanIllustration({ color = "#2ECC71" }: FrameIllustrationP
 
 export function MadSadGladIllustration({ color = "#4ECDC4" }: FrameIllustrationProps) {
   return (
-    <svg viewBox="0 0 200 110" className="w-full h-full">
-      <rect width={200} height={110} fill={BG} rx={6} />
-      <ColumnHeader x={8} y={8} w={56} label="😤 MAD" color="#FF6B6B" />
-      <ColumnHeader x={72} y={8} w={56} label="😢 SAD" color="#45B7D1" />
-      <ColumnHeader x={136} y={8} w={56} label="😊 GLAD" color="#27AE60" />
-      <StickyNote x={10} y={32} w={32} h={24} color="#FFADAD" lines={2} />
-      <StickyNote x={46} y={32} w={32} h={24} color="#FFADAD" lines={1} />
-      <StickyNote x={10} y={60} w={32} h={24} color="#FFADAD" lines={2} />
-      <StickyNote x={74} y={32} w={32} h={24} color="#ADE8F4" lines={2} />
-      <StickyNote x={74} y={60} w={32} h={24} color="#ADE8F4" lines={1} />
-      <StickyNote x={110} y={32} w={32} h={24} color="#ADE8F4" lines={2} />
-      <StickyNote x={138} y={32} w={32} h={24} color="#B7E4C7" lines={2} />
-      <StickyNote x={174} y={32} w={22} h={24} color="#B7E4C7" lines={1} />
-      <StickyNote x={138} y={60} w={32} h={24} color="#B7E4C7" lines={2} />
-      <StickyNote x={138} y={88} w={32} h={18} color="#B7E4C7" lines={1} />
+    <svg viewBox="0 0 200 120" className="w-full h-full">
+      <rect width={200} height={120} fill={BG} rx={6} />
+      <ZoneHeader x={8} y={6} w={56} h={15} label="😤 ЗЛИТ" color="#FF6B6B" />
+      <text x={36} y={28} textAnchor="middle" fontSize={6} fill="#888">что раздражает?</text>
+      <ZoneHeader x={72} y={6} w={56} h={15} label="😢 ГРУСТИТ" color="#45B7D1" />
+      <text x={100} y={28} textAnchor="middle" fontSize={6} fill="#888">что огорчает?</text>
+      <ZoneHeader x={136} y={6} w={56} h={15} label="😊 РАДУЕТ" color="#27AE60" />
+      <text x={164} y={28} textAnchor="middle" fontSize={6} fill="#888">что нравится?</text>
+      <StickyLabel x={10} y={32} w={30} h={22} color="#FFADAD" text="Долго ждём" fontSize={5.5} />
+      <StickyLabel x={44} y={32} w={30} h={22} color="#FFADAD" text="Нет ресурсов" fontSize={5.5} />
+      <StickyLabel x={10} y={58} w={30} h={22} color="#FFADAD" text="Не слышат" fontSize={5.5} />
+      <StickyLabel x={74} y={32} w={30} h={22} color="#ADE8F4" text="Мало связи" fontSize={5.5} />
+      <StickyLabel x={108} y={32} w={30} h={22} color="#ADE8F4" text="Непонятно" fontSize={5.5} />
+      <StickyLabel x={74} y={58} w={30} h={22} color="#ADE8F4" text="Разрыв" fontSize={5.5} />
+      <StickyLabel x={138} y={32} w={30} h={22} color="#B7E4C7" text="Команда 🔥" fontSize={5.5} />
+      <StickyLabel x={170} y={32} w={22} h={22} color="#B7E4C7" text="Темп" fontSize={5.5} />
+      <StickyLabel x={138} y={58} w={30} h={22} color="#B7E4C7" text="Прогресс" fontSize={5.5} />
+      <StickyLabel x={138} y={84} w={30} h={22} color="#B7E4C7" text="Доверие" fontSize={5.5} />
     </svg>
   );
 }
 
 export function StartStopContinueIllustration({ color = "#9B59B6" }: FrameIllustrationProps) {
   return (
-    <svg viewBox="0 0 200 110" className="w-full h-full">
-      <rect width={200} height={110} fill={BG} rx={6} />
-      <ColumnHeader x={8} y={8} w={56} label="▶ START" color="#27AE60" />
-      <ColumnHeader x={72} y={8} w={56} label="⏹ STOP" color="#FF6B6B" />
-      <ColumnHeader x={136} y={8} w={56} label="↻ CONTINUE" color={color} />
-      <StickyNote x={10} y={32} w={32} h={24} color="#D5F5E3" lines={2} />
-      <StickyNote x={46} y={32} w={32} h={24} color="#D5F5E3" lines={1} />
-      <StickyNote x={10} y={60} w={32} h={24} color="#D5F5E3" lines={2} />
-      <StickyNote x={74} y={32} w={32} h={24} color="#FADADD" lines={2} />
-      <StickyNote x={74} y={60} w={32} h={24} color="#FADADD" lines={2} />
-      <StickyNote x={138} y={32} w={32} h={24} color="#E8DAEF" lines={2} />
-      <StickyNote x={174} y={32} w={22} h={24} color="#E8DAEF" lines={1} />
-      <StickyNote x={138} y={60} w={32} h={24} color="#E8DAEF" lines={2} />
+    <svg viewBox="0 0 200 120" className="w-full h-full">
+      <rect width={200} height={120} fill={BG} rx={6} />
+      <ZoneHeader x={8} y={6} w={56} h={15} label="▶ НАЧАТЬ" color="#27AE60" />
+      <text x={36} y={28} textAnchor="middle" fontSize={5.5} fill="#888">что внедрить?</text>
+      <ZoneHeader x={72} y={6} w={56} h={15} label="⏹ ПРЕКРАТИТЬ" color="#FF6B6B" />
+      <text x={100} y={28} textAnchor="middle" fontSize={5.5} fill="#888">что убрать?</text>
+      <ZoneHeader x={136} y={6} w={56} h={15} label="↻ ПРОДОЛЖАТЬ" color={color} />
+      <text x={164} y={28} textAnchor="middle" fontSize={5.5} fill="#888">что сохранить?</text>
+      <StickyLabel x={10} y={32} w={30} h={22} color="#D5F5E3" text="Стенд-апы" fontSize={5.5} />
+      <StickyLabel x={44} y={32} w={30} h={22} color="#D5F5E3" text="Ретро" fontSize={5.5} />
+      <StickyLabel x={10} y={58} w={30} h={22} color="#D5F5E3" text="1:1 встречи" fontSize={5.5} />
+      <StickyLabel x={44} y={58} w={30} h={22} color="#D5F5E3" text="Дашборд" fontSize={5.5} />
+      <StickyLabel x={74} y={32} w={30} h={22} color="#FADADD" text="Статус-письма" fontSize={5.5} />
+      <StickyLabel x={108} y={32} w={30} h={22} color="#FADADD" text="Лишние митинги" fontSize={5} />
+      <StickyLabel x={74} y={58} w={30} h={22} color="#FADADD" text="Ручная отчётность" fontSize={5} />
+      <StickyLabel x={138} y={32} w={30} h={22} color="#E8DAEF" text="Код-ревью" fontSize={5.5} />
+      <StickyLabel x={170} y={32} w={22} h={22} color="#E8DAEF" text="Канбан" fontSize={5.5} />
+      <StickyLabel x={138} y={58} w={52} h={22} color="#E8DAEF" text="Планирование спринта" fontSize={5} />
     </svg>
   );
 }
@@ -336,43 +368,34 @@ export function MindMapIllustration({ color = "#F39C12" }: FrameIllustrationProp
 
 export function HowMightWeIllustration({ color = "#45B7D1" }: FrameIllustrationProps) {
   return (
-    <svg viewBox="0 0 200 110" className="w-full h-full">
-      <rect width={200} height={110} fill={BG} rx={6} />
-      <rect x={10} y={8} width={180} height={22} rx={4} fill={color} opacity={0.15} stroke={color} strokeWidth={1.5} />
-      <text x={100} y={23} textAnchor="middle" fontSize={9} fill={color} fontWeight="bold">КАК НАМ МОГЛО БЫ...?</text>
-      <StickyNote x={12} y={38} w={54} h={30} color="#FFD93D" lines={2} />
-      <StickyNote x={74} y={38} w={54} h={30} color="#FF6B6B" lines={2} />
-      <StickyNote x={136} y={38} w={54} h={30} color={color} lines={2} />
-      <StickyNote x={12} y={76} w={54} h={30} color="#96CEB4" lines={2} />
-      <StickyNote x={74} y={76} w={54} h={30} color="#A88BEB" lines={2} />
-      <StickyNote x={136} y={76} w={54} h={30} color="#FF8E53" lines={2} />
+    <svg viewBox="0 0 200 125" className="w-full h-full">
+      <rect width={200} height={125} fill={BG} rx={6} />
+      <ZoneHeader x={8} y={6} w={184} h={15} label="КАК МЫ МОГЛИ БЫ... — HMW вопросы" color={color} />
+      <rect x={15} y={27} width={170} height={13} rx={3} fill={color} opacity={0.12} stroke={color} strokeWidth={1} />
+      <text x={100} y={36.5} textAnchor="middle" fontSize={7} fill={color} fontWeight="600">🎯 Вопрос сессии — один на все группы</text>
+      <StickyLabel x={8}  y={46} w={58} h={32} color="#FFD93D" text="Как мы могли бы..." subtext="ускорить онбординг?" />
+      <StickyLabel x={72} y={46} w={58} h={32} color="#FF6B6B" text="Как мы могли бы..." subtext="снизить отток?" />
+      <StickyLabel x={136} y={46} w={56} h={32} color={color} text="Как мы могли бы..." subtext="улучшить связь?" />
+      <StickyLabel x={8}  y={84} w={58} h={32} color="#96CEB4" text="Как мы могли бы..." subtext="вовлечь команду?" />
+      <StickyLabel x={72} y={84} w={58} h={32} color="#A88BEB" text="Как мы могли бы..." subtext="упростить процесс?" />
+      <StickyLabel x={136} y={84} w={56} h={32} color="#FF8E53" text="Как мы могли бы..." subtext="масштабировать?" />
     </svg>
   );
 }
 
 export function CheckInIllustration({ color = "#FF6B6B" }: FrameIllustrationProps) {
   return (
-    <svg viewBox="0 0 200 110" className="w-full h-full">
-      <rect width={200} height={110} fill={BG} rx={6} />
-      <text x={100} y={16} textAnchor="middle" fontSize={9} fill="#888" fontWeight="bold">ЧЕК-ИН</text>
-      <circle cx={100} cy={62} r={36} fill="none" stroke="#e0e0e0" strokeWidth={12} />
-      {[
-        ["😊", 0, "#FFD93D", "Радость"],
-        ["⚡", 90, "#FF6B6B", "Энергия"],
-        ["🤔", 180, "#45B7D1", "Вопросы"],
-        ["💪", 270, "#27AE60", "Готов"],
-      ].map(([emoji, angle, segColor, label], i) => {
-        const rad = ((angle as number) - 90) * Math.PI / 180;
-        const x = 100 + 36 * Math.cos(rad);
-        const y = 62 + 36 * Math.sin(rad);
-        return (
-          <g key={i}>
-            <circle cx={x} cy={y} r={12} fill={segColor as string} />
-            <text x={x} y={y + 4} textAnchor="middle" fontSize={10}>{emoji as string}</text>
-          </g>
-        );
-      })}
-      <text x={100} y={66} textAnchor="middle" fontSize={7} fill="#aaa">Как я сейчас?</text>
+    <svg viewBox="0 0 200 120" className="w-full h-full">
+      <rect width={200} height={120} fill={BG} rx={6} />
+      <ZoneHeader x={8} y={6} w={184} h={15} label="ЧЕК-ИН — каждый отвечает по кругу" color={color} />
+      <rect x={15} y={27} width={170} height={14} rx={4} fill="#fff3f3" stroke={color} strokeWidth={1.2} />
+      <text x={100} y={37} textAnchor="middle" fontSize={7.5} fill={color} fontWeight="600">💬 «Одно слово — как ты сейчас?»</text>
+      <StickyLabel x={10}  y={48} w={42} h={28} color="#FFD93D" text="⚡ Бодр" subtext="готов к работе" fontSize={6.5} />
+      <StickyLabel x={56}  y={48} w={42} h={28} color="#FF6B6B" text="😴 Устал" subtext="но включён" fontSize={6.5} />
+      <StickyLabel x={102} y={48} w={42} h={28} color="#4ECDC4" text="🤩 Горю" subtext="интересно" fontSize={6.5} />
+      <StickyLabel x={148} y={48} w={44} h={28} color="#96CEB4" text="🤔 Думаю" subtext="есть вопросы" fontSize={6.5} />
+      <text x={100} y={92} textAnchor="middle" fontSize={6.5} fill="#aaa">Фасилитатор записывает ответы</text>
+      <text x={100} y={103} textAnchor="middle" fontSize={6.5} fill="#aaa">🟡 = настроение · 1–2 мин на человека</text>
     </svg>
   );
 }
