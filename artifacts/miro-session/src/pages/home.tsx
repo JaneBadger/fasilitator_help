@@ -15,7 +15,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Loader2, Wand2, Save, Monitor, Users2, BookOpen, Clock, Users, ArrowRight } from "lucide-react";
+import { Loader2, Wand2, Save, Monitor, Users2, BookOpen, Clock, Users, ArrowRight, FileDown } from "lucide-react";
+import type { SessionBlock as SessionBlockType } from "@workspace/api-client-react";
 
 const SESSION_TYPES = [
   { value: "командная сессия", label: "Командная сессия", emoji: "👥" },
@@ -74,6 +75,108 @@ export default function Home() {
       title: "",
     },
   });
+
+  const updateBlock = (index: number, updated: SessionBlockType) => {
+    if (!structure) return;
+    const newBlocks = structure.blocks.map((b, i) => (i === index ? updated : b));
+    setStructure({ ...structure, blocks: newBlocks });
+  };
+
+  const exportPDF = async () => {
+    if (!structure) return;
+    const { jsPDF } = await import("jspdf");
+    const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+    const W = 210;
+    const margin = 16;
+    const cw = W - 2 * margin;
+    let y = margin;
+
+    const nl = (extra = 5) => {
+      y += extra;
+    };
+
+    const addLine = (
+      text: string,
+      opts: { size?: number; bold?: boolean; color?: [number, number, number]; maxW?: number } = {}
+    ) => {
+      const { size = 10, bold = false, color = [30, 30, 30], maxW = cw } = opts;
+      doc.setFontSize(size);
+      doc.setFont("helvetica", bold ? "bold" : "normal");
+      doc.setTextColor(...color);
+      const lines = doc.splitTextToSize(text, maxW) as string[];
+      lines.forEach((line) => {
+        if (y > 280) {
+          doc.addPage();
+          y = margin;
+        }
+        doc.text(line, margin, y);
+        y += size * 0.4 + 1.5;
+      });
+    };
+
+    doc.setFillColor(59, 91, 219);
+    doc.rect(0, 0, W, 36, "F");
+    doc.setFontSize(18);
+    doc.setFont("helvetica", "bold");
+    doc.setTextColor(255, 255, 255);
+    const titleLines = doc.splitTextToSize(structure.title, cw) as string[];
+    titleLines.forEach((l, i) => {
+      doc.text(l, margin, 14 + i * 8);
+    });
+    doc.setFontSize(9);
+    doc.setFont("helvetica", "normal");
+    doc.setTextColor(180, 200, 255);
+    doc.text(
+      `${generatedFormat === "online" ? "Онлайн" : "Офлайн"} · ${structure.totalDuration} · ${structure.participants}`,
+      margin,
+      32
+    );
+    y = 46;
+
+    addLine("Цель сессии", { size: 11, bold: true, color: [59, 91, 219] });
+    nl(1);
+    addLine(structure.goal, { size: 10 });
+    nl(8);
+
+    structure.blocks.forEach((block, idx) => {
+      if (y > 240) {
+        doc.addPage();
+        y = margin;
+      }
+      doc.setFillColor(245, 247, 255);
+      const blockH = 8;
+      doc.roundedRect(margin - 4, y - 5, cw + 8, blockH, 2, 2, "F");
+      doc.setFillColor(59, 91, 219);
+      doc.rect(margin - 4, y - 5, 3, blockH, "F");
+
+      doc.setFontSize(11);
+      doc.setFont("helvetica", "bold");
+      doc.setTextColor(30, 30, 30);
+      doc.text(`${idx + 1}. ${block.title}`, margin + 2, y);
+      doc.setFontSize(8);
+      doc.setFont("helvetica", "normal");
+      doc.setTextColor(100, 100, 120);
+      const meta = [block.framework, block.duration].filter(Boolean).join(" · ");
+      doc.text(meta, margin + 2, y + 4);
+      y += blockH + 3;
+
+      if (block.purpose) {
+        addLine("Цель блока:", { size: 9, bold: true, color: [80, 80, 100] });
+        addLine(block.purpose, { size: 9 });
+        nl(2);
+      }
+      if (block.instructions) {
+        addLine("Инструкции фасилитатору:", { size: 9, bold: true, color: [80, 80, 100] });
+        addLine(block.instructions, { size: 9 });
+        nl(2);
+      }
+      nl(4);
+    });
+
+    const safe = structure.title.replace(/[^a-zA-Zа-яА-Я0-9\s]/g, "").trim().replace(/\s+/g, "_");
+    doc.save(`${safe || "session"}.pdf`);
+    toast({ title: "PDF сохранён", description: `${safe || "session"}.pdf` });
+  };
 
   const generateMutation = useGenerateSession();
   const saveMutation = useSaveSession();
@@ -464,9 +567,71 @@ export default function Home() {
 
               <div className="relative pl-4 md:pl-8 space-y-8 before:absolute before:inset-0 before:ml-10 md:before:ml-14 before:-translate-x-px md:before:translate-x-0 before:h-full before:w-1 before:bg-gradient-to-b before:from-border before:via-border/50 before:to-transparent">
                 {structure.blocks.map((block, index) => (
-                  <SessionBlock key={block.id || index} block={block} index={index} />
+                  <SessionBlock
+                    key={block.id || index}
+                    block={block}
+                    index={index}
+                    onUpdate={(updated) => updateBlock(index, updated)}
+                  />
                 ))}
               </div>
+            </div>
+
+            {/* Bottom action bar */}
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-10 pb-4 border-t border-border/50">
+              <Button
+                size="lg"
+                variant="outline"
+                className="w-full sm:w-auto gap-2"
+                onClick={exportPDF}
+              >
+                <FileDown className="w-5 h-5" />
+                Выгрузить в PDF
+              </Button>
+
+              <Dialog open={saveDialogOpen} onOpenChange={setSaveDialogOpen}>
+                <DialogTrigger asChild>
+                  <Button size="lg" className="w-full sm:w-auto gap-2 shadow-md" data-testid="button-save-dialog-bottom">
+                    <Save className="w-5 h-5" />
+                    Сохранить в базу
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-md">
+                  <DialogHeader>
+                    <DialogTitle>Сохранить структуру сессии</DialogTitle>
+                    <DialogDescription>
+                      Дайте сессии название, чтобы легко найти её позже.
+                    </DialogDescription>
+                  </DialogHeader>
+                  <Form {...saveForm}>
+                    <form onSubmit={saveForm.handleSubmit(onSave)} className="space-y-4">
+                      <FormField
+                        control={saveForm.control}
+                        name="title"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Название сессии</FormLabel>
+                            <FormControl>
+                              <Input placeholder="например: Стратегическая сессия Q3" data-testid="input-save-title-bottom" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <DialogFooter>
+                        <Button
+                          type="submit"
+                          disabled={saveMutation.isPending}
+                          data-testid="button-save-submit-bottom"
+                        >
+                          {saveMutation.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                          Сохранить
+                        </Button>
+                      </DialogFooter>
+                    </form>
+                  </Form>
+                </DialogContent>
+              </Dialog>
             </div>
 
           </div>
