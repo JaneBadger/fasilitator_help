@@ -50,8 +50,10 @@ const DIFFICULTY_COLOR: Record<string, string> = {
 const METHOD_CATEGORY_COLORS: Record<string, string> = {
   "Открытие и разогрев": "bg-orange-50 border-orange-200",
   "Генерация идей": "bg-purple-50 border-purple-200",
+  "Креативные методы": "bg-violet-50 border-violet-200",
   "Анализ и исследование": "bg-blue-50 border-blue-200",
   "Синтез и кластеризация": "bg-teal-50 border-teal-200",
+  "Приоритизация": "bg-emerald-50 border-emerald-200",
   "Принятие решений": "bg-indigo-50 border-indigo-200",
   "Групповые диалоги": "bg-pink-50 border-pink-200",
   "Планирование действий": "bg-green-50 border-green-200",
@@ -132,7 +134,7 @@ function MethodsTab() {
   const { data, isLoading } = useQuery<{ categories: string[]; methods: Method[] }>({
     queryKey: ["methods"],
     queryFn: async () => (await fetch(`${BASE}/api/methods`, { credentials: "include" })).json(),
-    staleTime: Infinity,
+    staleTime: 60_000,
   });
   const methods = data?.methods ?? [];
   const categories = data?.categories ?? [];
@@ -190,6 +192,7 @@ function MethodsTab() {
 const SCENARIO_CATEGORY_COLORS: Record<string, string> = {
   "Стратегия и планирование": "bg-indigo-50 border-indigo-200",
   "Командное развитие": "bg-amber-50 border-amber-200",
+  "One-to-One и обратная связь": "bg-rose-50 border-rose-200",
   "Решение проблем": "bg-red-50 border-red-200",
   "Генерация идей": "bg-purple-50 border-purple-200",
   "Ретроспективы": "bg-green-50 border-green-200",
@@ -277,7 +280,7 @@ function ScenariosTab() {
   const { data, isLoading } = useQuery<{ categories: string[]; scenarios: Scenario[] }>({
     queryKey: ["scenarios"],
     queryFn: async () => (await fetch(`${BASE}/api/scenarios`, { credentials: "include" })).json(),
-    staleTime: Infinity,
+    staleTime: 60_000,
   });
   const scenarios = data?.scenarios ?? [];
   const categories = data?.categories ?? [];
