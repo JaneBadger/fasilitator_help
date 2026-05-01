@@ -8,6 +8,7 @@
 
 export * from "./apiError";
 export * from "./generateSessionBody";
+export * from "./generateSessionBodyFormat";
 export * from "./healthStatus";
 export * from "./lspBuildChallenge";
 export * from "./lspDecomposeBody";

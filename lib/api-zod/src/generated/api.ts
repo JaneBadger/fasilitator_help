@@ -26,6 +26,12 @@ export const GenerateSessionBody = zod.object({
     .string()
     .optional()
     .describe("Type of session (e.g. teambuilding, strategic, creative)"),
+  format: zod
+    .enum(["online", "offline"])
+    .optional()
+    .describe(
+      "Session format - online (Miro visuals) or offline (physical methods)",
+    ),
 });
 
 export const GenerateSessionResponse = zod.object({

@@ -9,6 +9,17 @@ export interface HealthStatus {
   status: string;
 }
 
+/**
+ * Session format - online (Miro visuals) or offline (physical methods)
+ */
+export type GenerateSessionBodyFormat =
+  (typeof GenerateSessionBodyFormat)[keyof typeof GenerateSessionBodyFormat];
+
+export const GenerateSessionBodyFormat = {
+  online: "online",
+  offline: "offline",
+} as const;
+
 export interface GenerateSessionBody {
   /** Transcription/расшифровка брифа */
   briefTranscription: string;
@@ -18,6 +29,8 @@ export interface GenerateSessionBody {
   sessionWishes: string;
   /** Type of session (e.g. teambuilding, strategic, creative) */
   sessionType?: string;
+  /** Session format - online (Miro visuals) or offline (physical methods) */
+  format?: GenerateSessionBodyFormat;
 }
 
 export interface LspDecomposeBody {

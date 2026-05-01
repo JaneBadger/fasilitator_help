@@ -147,6 +147,29 @@ target, lightbulb, users, map, grid, star, zap, heart, flag, clock, check-circle
 
 Генерируй 5-8 блоков под цели сессии.`;
 
+const OFFLINE_ADDENDUM = `
+## ФОРМАТ: ОФЛАЙН-СЕССИЯ
+Все блоки проводятся вживую. Для каждого блока ОБЯЗАТЕЛЬНО включай:
+- Подробное описание метода: история, принципы, почему он работает
+- Физические материалы: флипчарт, маркеры, стикеры, карточки, верёвки, мячи — что именно и как использовать
+- Физическое размещение участников: в круге, у стены, за столами, в малых группах
+- Конкретные физические действия: встать, переместиться, взять карточку, написать маркером
+- Как фасилитатор управляет физическим пространством
+В поле "materials" перечисли ВСЕ физические материалы для блока.
+В поле "instructions" пиши пошагово, что делает фасилитатор физически.`;
+
+const ONLINE_ADDENDUM = `
+## ФОРМАТ: ОНЛАЙН-СЕССИЯ (MIRO)
+Все блоки проводятся в Miro. Для каждого блока ОБЯЗАТЕЛЬНО включай:
+- Конкретные Miro-фреймы: какой именно тип фрейма создать (доска для стикеров, матрица, таблица, Mind Map, Kanban, Timeline)
+- Точное расположение элементов на доске: секции, колонки, зоны
+- Цвета стикеров для разных ролей/тем (указывай HEX или названия цветов Miro)
+- Как участники работают в Miro: где кликать, как добавлять стикеры, как голосовать через реакции
+- Тайминг Miro-активностей: сколько минут на индивидуальную работу в Miro, сколько на обсуждение
+- Шаблоны Miro если применимо (Retrospective, Brainwriting, Impact Map, etc.)
+В поле "materials" указывай: Miro-борд, доступ участников, шаблон фрейма.
+В поле "instructions" описывай действия в Miro пошагово с указанием конкретных инструментов Miro.`;
+
 sessionRouter.post("/session/generate", async (req, res) => {
   const parsed = GenerateSessionBody.safeParse(req.body);
   if (!parsed.success) {
@@ -154,9 +177,13 @@ sessionRouter.post("/session/generate", async (req, res) => {
     return;
   }
 
-  const { briefTranscription, brief, sessionWishes, sessionType } = parsed.data;
+  const { briefTranscription, brief, sessionWishes, sessionType, format } = parsed.data;
+
+  const formatLabel = format === "offline" ? "ОФЛАЙН" : format === "online" ? "ОНЛАЙН (Miro)" : "не указан";
+  const formatAddendum = format === "offline" ? OFFLINE_ADDENDUM : format === "online" ? ONLINE_ADDENDUM : "";
 
   const userContent = `ТИП СЕССИИ: ${sessionType ?? "не указан"}
+ФОРМАТ: ${formatLabel}
 
 РАСШИФРОВКА БРИФА:
 ${briefTranscription}
@@ -167,7 +194,9 @@ ${brief}
 ПОЖЕЛАНИЯ ПО СЕССИИ:
 ${sessionWishes}
 
-Сгенерируй структурированный план фасилитационной сессии на русском языке. Учти тип сессии при выборе методологий и блоков.`;
+${formatAddendum}
+
+Сгенерируй структурированный план фасилитационной сессии на русском языке. Учти тип сессии и формат при выборе методологий, блоков и инструкций.`;
 
   const completion = await openai.chat.completions.create({
     model: "gpt-5.1",

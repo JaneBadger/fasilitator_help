@@ -168,6 +168,10 @@ components:
         sessionType:
           type: string
           description: Type of session (e.g. teambuilding, strategic, creative)
+        format:
+          type: string
+          enum: [online, offline]
+          description: Session format - online (Miro visuals) or offline (physical methods)
       required:
         - briefTranscription
         - brief

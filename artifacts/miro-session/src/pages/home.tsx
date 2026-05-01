@@ -15,17 +15,24 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Loader2, Wand2, Save, ArrowRight, BookOpen, Clock, Users } from "lucide-react";
+import { Loader2, Wand2, Save, Monitor, Users2 } from "lucide-react";
 
 const SESSION_TYPES = [
-  { value: "командообразование", label: "Командообразование", emoji: "🤝" },
+  { value: "командная сессия", label: "Командная сессия", emoji: "👥" },
   { value: "стратегическая", label: "Стратегическая", emoji: "🎯" },
-  { value: "решение болей", label: "Решение болей", emoji: "🔍" },
-  { value: "генерация идей", label: "Генерация идей", emoji: "💡" },
   { value: "ретроспектива", label: "Ретроспектива", emoji: "🔄" },
+  { value: "командное ретро", label: "Командное ретро", emoji: "♻️" },
+  { value: "планирование квартала", label: "Планирование квартала", emoji: "📆" },
+  { value: "груминг задач", label: "Груминг задач", emoji: "🗂️" },
+  { value: "генерация идей", label: "Генерация идей", emoji: "💡" },
+  { value: "командообразование", label: "Командообразование", emoji: "🤝" },
+  { value: "обратная связь команде", label: "Обратная связь команде", emoji: "💬" },
+  { value: "one to one", label: "One to One", emoji: "🧑‍🤝‍🧑" },
+  { value: "информационная встреча", label: "Информационная встреча", emoji: "📢" },
   { value: "принятие решений", label: "Принятие решений", emoji: "⚖️" },
-  { value: "планирование", label: "Планирование", emoji: "📋" },
   { value: "kickoff", label: "Kickoff / Запуск", emoji: "🚀" },
+  { value: "решение проблем", label: "Решение проблем", emoji: "🔍" },
+  { value: "другое", label: "Другое", emoji: "✨" },
 ];
 
 const generateSchema = z.object({
@@ -33,6 +40,7 @@ const generateSchema = z.object({
   brief: z.string().min(1, "Введите бриф"),
   sessionWishes: z.string().min(1, "Введите пожелания по сессии"),
   sessionType: z.string().optional(),
+  format: z.enum(["online", "offline"]).default("online"),
 });
 
 const saveSchema = z.object({
@@ -47,6 +55,7 @@ export default function Home() {
 
   const [structure, setStructure] = useState<SessionStructure | null>(null);
   const [saveDialogOpen, setSaveDialogOpen] = useState(false);
+  const [generatedFormat, setGeneratedFormat] = useState<"online" | "offline">("online");
 
   const form = useForm<z.infer<typeof generateSchema>>({
     resolver: zodResolver(generateSchema),
@@ -55,6 +64,7 @@ export default function Home() {
       brief: "",
       sessionWishes: "",
       sessionType: "",
+      format: "online",
     },
   });
 
@@ -76,11 +86,13 @@ export default function Home() {
           brief: data.brief,
           sessionWishes: data.sessionWishes,
           sessionType: data.sessionType || undefined,
+          format: data.format,
         },
       },
       {
         onSuccess: (result) => {
           setStructure(result);
+          setGeneratedFormat(data.format);
           toast({
             title: "Структура сессии сгенерирована",
             description: "Визуальная карта сессии готова.",
@@ -166,6 +178,59 @@ export default function Home() {
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
 
+                {/* Online / Offline toggle */}
+                <FormField
+                  control={form.control}
+                  name="format"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-base font-semibold">Формат сессии</FormLabel>
+                      <div className="flex gap-3 mt-1">
+                        <button
+                          type="button"
+                          onClick={() => field.onChange("online")}
+                          className={`flex-1 flex flex-col items-center gap-2 py-4 px-4 rounded-xl border-2 transition-all ${
+                            field.value === "online"
+                              ? "bg-blue-50 border-blue-500 shadow-sm"
+                              : "bg-muted/30 border-border hover:border-blue-300"
+                          }`}
+                        >
+                          <Monitor className={`w-7 h-7 ${field.value === "online" ? "text-blue-500" : "text-muted-foreground"}`} />
+                          <div className="text-center">
+                            <p className={`font-semibold text-sm ${field.value === "online" ? "text-blue-700" : "text-foreground"}`}>
+                              Онлайн
+                            </p>
+                            <p className="text-xs text-muted-foreground mt-0.5">Miro-визуал, цифровые инструменты</p>
+                          </div>
+                          {field.value === "online" && (
+                            <span className="text-xs bg-blue-500 text-white px-2 py-0.5 rounded-full font-medium">Выбрано</span>
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => field.onChange("offline")}
+                          className={`flex-1 flex flex-col items-center gap-2 py-4 px-4 rounded-xl border-2 transition-all ${
+                            field.value === "offline"
+                              ? "bg-amber-50 border-amber-500 shadow-sm"
+                              : "bg-muted/30 border-border hover:border-amber-300"
+                          }`}
+                        >
+                          <Users2 className={`w-7 h-7 ${field.value === "offline" ? "text-amber-500" : "text-muted-foreground"}`} />
+                          <div className="text-center">
+                            <p className={`font-semibold text-sm ${field.value === "offline" ? "text-amber-700" : "text-foreground"}`}>
+                              Офлайн
+                            </p>
+                            <p className="text-xs text-muted-foreground mt-0.5">Физические материалы, описание методов</p>
+                          </div>
+                          {field.value === "offline" && (
+                            <span className="text-xs bg-amber-500 text-white px-2 py-0.5 rounded-full font-medium">Выбрано</span>
+                          )}
+                        </button>
+                      </div>
+                    </FormItem>
+                  )}
+                />
+
                 {/* Session Type Selector */}
                 <FormField
                   control={form.control}
@@ -173,7 +238,7 @@ export default function Home() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel className="text-base font-semibold">Тип сессии</FormLabel>
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-1">
+                      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 mt-1">
                         {SESSION_TYPES.map((type) => (
                           <button
                             key={type.value}
@@ -189,8 +254,8 @@ export default function Home() {
                                 : "bg-muted/30 border-border hover:bg-muted hover:border-primary/40"
                             }`}
                           >
-                            <span className="text-base leading-none">{type.emoji}</span>
-                            <span className="leading-tight">{type.label}</span>
+                            <span className="text-base leading-none shrink-0">{type.emoji}</span>
+                            <span className="leading-tight text-xs">{type.label}</span>
                           </button>
                         ))}
                       </div>
@@ -289,9 +354,19 @@ export default function Home() {
           <div ref={resultsRef} className="space-y-8 pt-12 animate-in fade-in slide-in-from-bottom-8 duration-700">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b-2">
               <div className="space-y-3">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary text-secondary-foreground text-sm font-bold tracking-wide uppercase">
-                  <Save className="w-4 h-4" />
-                  Готовая структура
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary text-secondary-foreground text-sm font-bold tracking-wide uppercase">
+                    <Save className="w-4 h-4" />
+                    Готовая структура
+                  </div>
+                  <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-semibold ${
+                    generatedFormat === "online"
+                      ? "bg-blue-100 text-blue-700"
+                      : "bg-amber-100 text-amber-700"
+                  }`}>
+                    {generatedFormat === "online" ? <Monitor className="w-3.5 h-3.5" /> : <Users2 className="w-3.5 h-3.5" />}
+                    {generatedFormat === "online" ? "Онлайн" : "Офлайн"}
+                  </div>
                 </div>
                 <h2 className="text-3xl md:text-4xl font-black text-foreground">{structure.title}</h2>
               </div>

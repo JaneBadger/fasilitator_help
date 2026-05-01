@@ -5,6 +5,7 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { GenerateSessionBodyFormat } from "./generateSessionBodyFormat";
 
 export interface GenerateSessionBody {
   /** Transcription/расшифровка брифа */
@@ -15,4 +16,6 @@ export interface GenerateSessionBody {
   sessionWishes: string;
   /** Type of session (e.g. teambuilding, strategic, creative) */
   sessionType?: string;
+  /** Session format - online (Miro visuals) or offline (physical methods) */
+  format?: GenerateSessionBodyFormat;
 }
