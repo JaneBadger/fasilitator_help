@@ -15,7 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Loader2, Wand2, Save, Monitor, Users2 } from "lucide-react";
+import { Loader2, Wand2, Save, Monitor, Users2, BookOpen, Clock, Users, ArrowRight } from "lucide-react";
 
 const SESSION_TYPES = [
   { value: "командная сессия", label: "Командная сессия", emoji: "👥" },
