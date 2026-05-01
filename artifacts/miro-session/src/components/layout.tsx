@@ -14,6 +14,7 @@ import {
 const NAV = [
   { href: "/", label: "Генерация", exact: true },
   { href: "/library", label: "Библиотека" },
+  { href: "/questions", label: "Вопросы" },
   { href: "/history", label: "Мои сценарии" },
 ];
 
