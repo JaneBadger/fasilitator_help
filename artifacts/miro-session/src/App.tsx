@@ -12,6 +12,7 @@ import Register from "@/pages/register";
 import Methods from "@/pages/methods";
 import Scenarios from "@/pages/scenarios";
 import LspPage from "@/pages/lsp";
+import QuestionsPage from "@/pages/questions";
 
 const queryClient = new QueryClient();
 
@@ -22,6 +23,7 @@ function Router() {
       <Route path="/methods" component={Methods} />
       <Route path="/scenarios" component={Scenarios} />
       <Route path="/lsp" component={LspPage} />
+      <Route path="/questions" component={QuestionsPage} />
       <Route path="/history" component={HistoryList} />
       <Route path="/history/:id" component={ViewSession} />
       <Route path="/login" component={Login} />

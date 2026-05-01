@@ -15,7 +15,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Loader2, Wand2, Save, Monitor, Users2, BookOpen, Clock, Users, ArrowRight, FileDown } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Loader2, Wand2, Save, Monitor, Users2, BookOpen, Clock, Users, ArrowRight, FileDown, HelpCircle, Blocks } from "lucide-react";
+import { Link } from "wouter";
 import type { SessionBlock as SessionBlockType } from "@workspace/api-client-react";
 
 const SESSION_TYPES = [
@@ -253,17 +255,17 @@ export default function Home() {
 
   return (
     <Layout>
-      <div className="max-w-5xl mx-auto space-y-12 pb-24">
+      <div className="max-w-5xl mx-auto space-y-6 pb-24">
 
         {/* Header */}
-        <section className="text-center space-y-4 pt-12 pb-8">
-          <div className="inline-flex items-center justify-center p-3 bg-primary/10 text-primary rounded-2xl mb-4">
-            <Wand2 className="w-8 h-8" />
+        <section className="text-center space-y-3 pt-6 pb-4">
+          <div className="inline-flex items-center justify-center p-2.5 bg-primary/10 text-primary rounded-2xl mb-2">
+            <Wand2 className="w-7 h-7" />
           </div>
-          <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight text-foreground">
+          <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-foreground">
             Планировщик сессий
           </h1>
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+          <p className="text-base text-muted-foreground max-w-2xl mx-auto">
             Загрузите материалы брифа и пожелания — получите готовую структуру сессии в стиле Miro-фреймворков.
           </p>
         </section>
@@ -341,27 +343,36 @@ export default function Home() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel className="text-base font-semibold">Тип сессии</FormLabel>
-                      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 mt-1">
-                        {SESSION_TYPES.map((type) => (
-                          <button
-                            key={type.value}
-                            type="button"
-                            onClick={() =>
-                              field.onChange(
-                                field.value === type.value ? "" : type.value
-                              )
-                            }
-                            className={`flex items-center gap-2 px-3 py-2.5 rounded-lg border text-sm font-medium transition-all text-left ${
-                              field.value === type.value
-                                ? "bg-primary text-primary-foreground border-primary shadow-sm"
-                                : "bg-muted/30 border-border hover:bg-muted hover:border-primary/40"
-                            }`}
-                          >
-                            <span className="text-base leading-none shrink-0">{type.emoji}</span>
-                            <span className="leading-tight text-xs">{type.label}</span>
-                          </button>
-                        ))}
-                      </div>
+                      <Select
+                        value={field.value ?? ""}
+                        onValueChange={(val) => field.onChange(val === "__clear__" ? "" : val)}
+                      >
+                        <FormControl>
+                          <SelectTrigger className="bg-muted/30 focus:bg-background transition-colors">
+                            <SelectValue placeholder="Выберите тип сессии...">
+                              {field.value
+                                ? (() => {
+                                    const found = SESSION_TYPES.find((t) => t.value === field.value);
+                                    return found ? `${found.emoji} ${found.label}` : field.value;
+                                  })()
+                                : undefined}
+                            </SelectValue>
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="__clear__" className="text-muted-foreground italic">
+                            — Не выбрано
+                          </SelectItem>
+                          {SESSION_TYPES.map((type) => (
+                            <SelectItem key={type.value} value={type.value}>
+                              <span className="flex items-center gap-2">
+                                <span>{type.emoji}</span>
+                                <span>{type.label}</span>
+                              </span>
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -426,11 +437,11 @@ export default function Home() {
                   )}
                 />
 
-                <div className="flex justify-end pt-4">
+                <div className="flex justify-end pt-2">
                   <Button
                     type="submit"
                     size="lg"
-                    className="w-full md:w-auto text-lg px-8 py-6 shadow-xl hover:shadow-2xl transition-all"
+                    className="w-full sm:w-auto shadow-md hover:shadow-lg transition-all"
                     disabled={generateMutation.isPending}
                     data-testid="button-generate"
                   >
@@ -451,6 +462,42 @@ export default function Home() {
             </Form>
           </CardContent>
         </Card>
+
+        {/* Быстрый доступ к инструментам */}
+        <div className="grid sm:grid-cols-2 gap-4">
+          <Link href="/questions">
+            <div className="group flex items-start gap-4 p-5 rounded-2xl border-2 border-border hover:border-primary/40 bg-card hover:bg-primary/5 transition-all cursor-pointer shadow-sm hover:shadow-md">
+              <div className="p-2.5 rounded-xl bg-violet-100 group-hover:bg-violet-200 transition-colors shrink-0">
+                <HelpCircle className="w-6 h-6 text-violet-600" />
+              </div>
+              <div>
+                <h3 className="font-bold text-base text-foreground">Генерация вопросов</h3>
+                <p className="text-sm text-muted-foreground mt-0.5">
+                  ИИ создаст ключевой вопрос и набор из 5 типов вопросов по технологии фасилитации
+                </p>
+                <span className="inline-flex items-center gap-1 mt-2 text-xs font-medium text-primary">
+                  Открыть <ArrowRight className="w-3 h-3" />
+                </span>
+              </div>
+            </div>
+          </Link>
+          <Link href="/lsp">
+            <div className="group flex items-start gap-4 p-5 rounded-2xl border-2 border-border hover:border-red-400/60 bg-card hover:bg-red-50/50 transition-all cursor-pointer shadow-sm hover:shadow-md">
+              <div className="p-2.5 rounded-xl bg-red-100 group-hover:bg-red-200 transition-colors shrink-0">
+                <Blocks className="w-6 h-6 text-red-600" />
+              </div>
+              <div>
+                <h3 className="font-bold text-base text-foreground">LEGO® Serious Play®</h3>
+                <p className="text-sm text-muted-foreground mt-0.5">
+                  Проектирование LSP-сессии: 4 раунда AS IS / TO BE, ключевые вопросы и план фасилитатора
+                </p>
+                <span className="inline-flex items-center gap-1 mt-2 text-xs font-medium text-red-600">
+                  Открыть <ArrowRight className="w-3 h-3" />
+                </span>
+              </div>
+            </div>
+          </Link>
+        </div>
 
         {/* Результаты */}
         {structure && (

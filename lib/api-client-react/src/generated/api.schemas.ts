@@ -68,6 +68,29 @@ export interface LspDecomposeResult {
   materials: string[];
 }
 
+export interface GenerateQuestionsBody {
+  /** Transcription of the brief */
+  briefTranscription: string;
+  /** The brief itself */
+  brief: string;
+  /** Type of session */
+  sessionType?: string;
+}
+
+export interface QuestionGroup {
+  /** Question type name (e.g. Открывающие, Направляющие) */
+  type: string;
+  /** What this type of question achieves */
+  description: string;
+  questions: string[];
+}
+
+export interface SessionQuestions {
+  /** The single key question for the whole session */
+  keyQuestion: string;
+  questionsByType: QuestionGroup[];
+}
+
 export interface SessionBlock {
   id: string;
   title: string;
@@ -87,6 +110,10 @@ export interface SessionBlock {
   color: string;
   /** Icon name for the block type */
   icon: string;
+  /** Key question participants explore in this block */
+  keyQuestion?: string;
+  /** Focusing and thinking questions for this block */
+  focusingQuestions?: string[];
 }
 
 export interface SessionStructure {

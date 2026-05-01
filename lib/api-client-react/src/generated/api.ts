@@ -18,12 +18,14 @@ import type {
 
 import type {
   ApiError,
+  GenerateQuestionsBody,
   GenerateSessionBody,
   HealthStatus,
   LspDecomposeBody,
   LspDecomposeResult,
   SaveSessionBody,
   SavedSession,
+  SessionQuestions,
   SessionStructure,
 } from "./api.schemas";
 
@@ -282,6 +284,92 @@ export const useLspDecompose = <
   TContext
 > => {
   return useMutation(getLspDecomposeMutationOptions(options));
+};
+
+/**
+ * @summary Generate key and focusing questions from brief materials
+ */
+export const getGenerateQuestionsUrl = () => {
+  return `/api/questions/generate`;
+};
+
+export const generateQuestions = async (
+  generateQuestionsBody: GenerateQuestionsBody,
+  options?: RequestInit,
+): Promise<SessionQuestions> => {
+  return customFetch<SessionQuestions>(getGenerateQuestionsUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(generateQuestionsBody),
+  });
+};
+
+export const getGenerateQuestionsMutationOptions = <
+  TError = ErrorType<ApiError>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof generateQuestions>>,
+    TError,
+    { data: BodyType<GenerateQuestionsBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof generateQuestions>>,
+  TError,
+  { data: BodyType<GenerateQuestionsBody> },
+  TContext
+> => {
+  const mutationKey = ["generateQuestions"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof generateQuestions>>,
+    { data: BodyType<GenerateQuestionsBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return generateQuestions(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type GenerateQuestionsMutationResult = NonNullable<
+  Awaited<ReturnType<typeof generateQuestions>>
+>;
+export type GenerateQuestionsMutationBody = BodyType<GenerateQuestionsBody>;
+export type GenerateQuestionsMutationError = ErrorType<ApiError>;
+
+/**
+ * @summary Generate key and focusing questions from brief materials
+ */
+export const useGenerateQuestions = <
+  TError = ErrorType<ApiError>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof generateQuestions>>,
+    TError,
+    { data: BodyType<GenerateQuestionsBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof generateQuestions>>,
+  TError,
+  { data: BodyType<GenerateQuestionsBody> },
+  TContext
+> => {
+  return useMutation(getGenerateQuestionsMutationOptions(options));
 };
 
 /**

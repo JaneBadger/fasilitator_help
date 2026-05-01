@@ -23,6 +23,7 @@ import {
   X,
   Search,
   Shuffle,
+  HelpCircle,
 } from "lucide-react";
 import type { SessionBlock as SessionBlockType } from "@workspace/api-client-react";
 import { getFrameIllustration } from "./frame-illustrations";
@@ -347,6 +348,42 @@ export function SessionBlock({
             </div>
           )}
         </AccordionSection>
+
+        {(block.keyQuestion || (block.focusingQuestions && block.focusingQuestions.length > 0)) && (
+          <AccordionSection
+            label="Вопросы блока"
+            icon={<HelpCircle className="w-3.5 h-3.5" />}
+            defaultOpen={false}
+          >
+            <div className="space-y-3">
+              {block.keyQuestion && (
+                <div>
+                  <p className="text-xs font-semibold text-primary uppercase tracking-wider mb-1.5">
+                    Ключевой вопрос
+                  </p>
+                  <div className="bg-primary/5 border border-primary/20 rounded-lg px-3 py-2.5 text-sm font-medium text-foreground leading-snug">
+                    {block.keyQuestion}
+                  </div>
+                </div>
+              )}
+              {block.focusingQuestions && block.focusingQuestions.length > 0 && (
+                <div>
+                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5">
+                    Фокусирующие вопросы
+                  </p>
+                  <ul className="space-y-1.5">
+                    {block.focusingQuestions.map((q, i) => (
+                      <li key={i} className="flex items-start gap-2 text-sm">
+                        <span className="text-primary font-bold mt-0.5 shrink-0">{i + 1}.</span>
+                        <span className="text-foreground/80 leading-snug">{q}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          </AccordionSection>
+        )}
 
         {(block.participants || (block.materials && block.materials.length > 0)) && (
           <AccordionSection

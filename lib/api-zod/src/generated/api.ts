@@ -53,6 +53,14 @@ export const GenerateSessionResponse = zod.object({
         .describe("Required materials or tools"),
       color: zod.string().describe("Color code for visual representation"),
       icon: zod.string().describe("Icon name for the block type"),
+      keyQuestion: zod
+        .string()
+        .optional()
+        .describe("Key question participants explore in this block"),
+      focusingQuestions: zod
+        .array(zod.string())
+        .optional()
+        .describe("Focusing and thinking questions for this block"),
     }),
   ),
 });
@@ -90,6 +98,30 @@ export const LspDecomposeResponse = zod.object({
 });
 
 /**
+ * @summary Generate key and focusing questions from brief materials
+ */
+export const GenerateQuestionsBody = zod.object({
+  briefTranscription: zod.string().describe("Transcription of the brief"),
+  brief: zod.string().describe("The brief itself"),
+  sessionType: zod.string().optional().describe("Type of session"),
+});
+
+export const GenerateQuestionsResponse = zod.object({
+  keyQuestion: zod
+    .string()
+    .describe("The single key question for the whole session"),
+  questionsByType: zod.array(
+    zod.object({
+      type: zod
+        .string()
+        .describe("Question type name (e.g. Открывающие, Направляющие)"),
+      description: zod.string().describe("What this type of question achieves"),
+      questions: zod.array(zod.string()),
+    }),
+  ),
+});
+
+/**
  * @summary List all saved session structures
  */
 export const ListSessionsResponseItem = zod.object({
@@ -118,6 +150,14 @@ export const ListSessionsResponseItem = zod.object({
           .describe("Required materials or tools"),
         color: zod.string().describe("Color code for visual representation"),
         icon: zod.string().describe("Icon name for the block type"),
+        keyQuestion: zod
+          .string()
+          .optional()
+          .describe("Key question participants explore in this block"),
+        focusingQuestions: zod
+          .array(zod.string())
+          .optional()
+          .describe("Focusing and thinking questions for this block"),
       }),
     ),
   }),
@@ -151,6 +191,14 @@ export const SaveSessionBody = zod.object({
           .describe("Required materials or tools"),
         color: zod.string().describe("Color code for visual representation"),
         icon: zod.string().describe("Icon name for the block type"),
+        keyQuestion: zod
+          .string()
+          .optional()
+          .describe("Key question participants explore in this block"),
+        focusingQuestions: zod
+          .array(zod.string())
+          .optional()
+          .describe("Focusing and thinking questions for this block"),
       }),
     ),
   }),
@@ -189,6 +237,14 @@ export const GetSessionResponse = zod.object({
           .describe("Required materials or tools"),
         color: zod.string().describe("Color code for visual representation"),
         icon: zod.string().describe("Icon name for the block type"),
+        keyQuestion: zod
+          .string()
+          .optional()
+          .describe("Key question participants explore in this block"),
+        focusingQuestions: zod
+          .array(zod.string())
+          .optional()
+          .describe("Focusing and thinking questions for this block"),
       }),
     ),
   }),
