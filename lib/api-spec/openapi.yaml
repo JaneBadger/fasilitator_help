@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: session
+    description: Session structure generation
 paths:
   /healthz:
     get:
@@ -24,6 +26,104 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /session/generate:
+    post:
+      operationId: generateSession
+      tags: [session]
+      summary: Generate session structure from brief materials
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateSessionBody"
+      responses:
+        "200":
+          description: Generated session structure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionStructure"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /session/history:
+    get:
+      operationId: listSessions
+      tags: [session]
+      summary: List all saved session structures
+      responses:
+        "200":
+          description: List of sessions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SavedSession"
+    post:
+      operationId: saveSession
+      tags: [session]
+      summary: Save a session structure
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveSessionBody"
+      responses:
+        "201":
+          description: Saved session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedSession"
+  /session/history/{id}:
+    get:
+      operationId: getSession
+      tags: [session]
+      summary: Get a saved session by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Saved session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedSession"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+    delete:
+      operationId: deleteSession
+      tags: [session]
+      summary: Delete a saved session
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +133,136 @@ components:
           type: string
       required:
         - status
-
+    GenerateSessionBody:
+      type: object
+      properties:
+        briefTranscription:
+          type: string
+          description: Transcription/расшифровка брифа
+        brief:
+          type: string
+          description: The brief itself/сам бриф
+        sessionWishes:
+          type: string
+          description: Session wishes/пожелания по сессии
+      required:
+        - briefTranscription
+        - brief
+        - sessionWishes
+    SessionBlock:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        framework:
+          type: string
+          description: Miro framework name
+        duration:
+          type: string
+          description: Estimated duration in minutes
+        purpose:
+          type: string
+          description: What this block achieves
+        participants:
+          type: string
+          description: Who participates
+        instructions:
+          type: string
+          description: Facilitator instructions
+        materials:
+          type: array
+          items:
+            type: string
+          description: Required materials or tools
+        color:
+          type: string
+          description: Color code for visual representation
+        icon:
+          type: string
+          description: Icon name for the block type
+      required:
+        - id
+        - title
+        - framework
+        - duration
+        - purpose
+        - participants
+        - instructions
+        - materials
+        - color
+        - icon
+    SessionStructure:
+      type: object
+      properties:
+        title:
+          type: string
+        goal:
+          type: string
+        totalDuration:
+          type: string
+        participants:
+          type: string
+        blocks:
+          type: array
+          items:
+            $ref: "#/components/schemas/SessionBlock"
+      required:
+        - title
+        - goal
+        - totalDuration
+        - participants
+        - blocks
+    SaveSessionBody:
+      type: object
+      properties:
+        title:
+          type: string
+        briefTranscription:
+          type: string
+        brief:
+          type: string
+        sessionWishes:
+          type: string
+        structure:
+          $ref: "#/components/schemas/SessionStructure"
+      required:
+        - title
+        - briefTranscription
+        - brief
+        - sessionWishes
+        - structure
+    SavedSession:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        briefTranscription:
+          type: string
+        brief:
+          type: string
+        sessionWishes:
+          type: string
+        structure:
+          $ref: "#/components/schemas/SessionStructure"
+      required:
+        - id
+        - title
+        - createdAt
+        - briefTranscription
+        - brief
+        - sessionWishes
+        - structure
+    ApiError:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error

@@ -14,3 +14,147 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * @summary Generate session structure from brief materials
+ */
+export const GenerateSessionBody = zod.object({
+  briefTranscription: zod.string().describe("Transcription\/расшифровка брифа"),
+  brief: zod.string().describe("The brief itself\/сам бриф"),
+  sessionWishes: zod.string().describe("Session wishes\/пожелания по сессии"),
+});
+
+export const GenerateSessionResponse = zod.object({
+  title: zod.string(),
+  goal: zod.string(),
+  totalDuration: zod.string(),
+  participants: zod.string(),
+  blocks: zod.array(
+    zod.object({
+      id: zod.string(),
+      title: zod.string(),
+      framework: zod.string().describe("Miro framework name"),
+      duration: zod.string().describe("Estimated duration in minutes"),
+      purpose: zod.string().describe("What this block achieves"),
+      participants: zod.string().describe("Who participates"),
+      instructions: zod.string().describe("Facilitator instructions"),
+      materials: zod
+        .array(zod.string())
+        .describe("Required materials or tools"),
+      color: zod.string().describe("Color code for visual representation"),
+      icon: zod.string().describe("Icon name for the block type"),
+    }),
+  ),
+});
+
+/**
+ * @summary List all saved session structures
+ */
+export const ListSessionsResponseItem = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  createdAt: zod.coerce.date(),
+  briefTranscription: zod.string(),
+  brief: zod.string(),
+  sessionWishes: zod.string(),
+  structure: zod.object({
+    title: zod.string(),
+    goal: zod.string(),
+    totalDuration: zod.string(),
+    participants: zod.string(),
+    blocks: zod.array(
+      zod.object({
+        id: zod.string(),
+        title: zod.string(),
+        framework: zod.string().describe("Miro framework name"),
+        duration: zod.string().describe("Estimated duration in minutes"),
+        purpose: zod.string().describe("What this block achieves"),
+        participants: zod.string().describe("Who participates"),
+        instructions: zod.string().describe("Facilitator instructions"),
+        materials: zod
+          .array(zod.string())
+          .describe("Required materials or tools"),
+        color: zod.string().describe("Color code for visual representation"),
+        icon: zod.string().describe("Icon name for the block type"),
+      }),
+    ),
+  }),
+});
+export const ListSessionsResponse = zod.array(ListSessionsResponseItem);
+
+/**
+ * @summary Save a session structure
+ */
+export const SaveSessionBody = zod.object({
+  title: zod.string(),
+  briefTranscription: zod.string(),
+  brief: zod.string(),
+  sessionWishes: zod.string(),
+  structure: zod.object({
+    title: zod.string(),
+    goal: zod.string(),
+    totalDuration: zod.string(),
+    participants: zod.string(),
+    blocks: zod.array(
+      zod.object({
+        id: zod.string(),
+        title: zod.string(),
+        framework: zod.string().describe("Miro framework name"),
+        duration: zod.string().describe("Estimated duration in minutes"),
+        purpose: zod.string().describe("What this block achieves"),
+        participants: zod.string().describe("Who participates"),
+        instructions: zod.string().describe("Facilitator instructions"),
+        materials: zod
+          .array(zod.string())
+          .describe("Required materials or tools"),
+        color: zod.string().describe("Color code for visual representation"),
+        icon: zod.string().describe("Icon name for the block type"),
+      }),
+    ),
+  }),
+});
+
+/**
+ * @summary Get a saved session by ID
+ */
+export const GetSessionParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetSessionResponse = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  createdAt: zod.coerce.date(),
+  briefTranscription: zod.string(),
+  brief: zod.string(),
+  sessionWishes: zod.string(),
+  structure: zod.object({
+    title: zod.string(),
+    goal: zod.string(),
+    totalDuration: zod.string(),
+    participants: zod.string(),
+    blocks: zod.array(
+      zod.object({
+        id: zod.string(),
+        title: zod.string(),
+        framework: zod.string().describe("Miro framework name"),
+        duration: zod.string().describe("Estimated duration in minutes"),
+        purpose: zod.string().describe("What this block achieves"),
+        participants: zod.string().describe("Who participates"),
+        instructions: zod.string().describe("Facilitator instructions"),
+        materials: zod
+          .array(zod.string())
+          .describe("Required materials or tools"),
+        color: zod.string().describe("Color code for visual representation"),
+        icon: zod.string().describe("Icon name for the block type"),
+      }),
+    ),
+  }),
+});
+
+/**
+ * @summary Delete a saved session
+ */
+export const DeleteSessionParams = zod.object({
+  id: zod.coerce.number(),
+});

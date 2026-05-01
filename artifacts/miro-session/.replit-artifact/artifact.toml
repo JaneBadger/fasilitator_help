@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Miro Session Planner"
+version = "1.0.0"
+id = "artifacts/miro-session"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18382
+
+[services.development]
+run = "pnpm --filter @workspace/miro-session run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/miro-session", "run", "build" ]
+publicDir = "artifacts/miro-session/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18382"
+BASE_PATH = "/"

@@ -6,4 +6,10 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./apiError";
+export * from "./generateSessionBody";
 export * from "./healthStatus";
+export * from "./savedSession";
+export * from "./saveSessionBody";
+export * from "./sessionBlock";
+export * from "./sessionStructure";

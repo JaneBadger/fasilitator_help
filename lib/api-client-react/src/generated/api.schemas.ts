@@ -8,3 +8,63 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface GenerateSessionBody {
+  /** Transcription/расшифровка брифа */
+  briefTranscription: string;
+  /** The brief itself/сам бриф */
+  brief: string;
+  /** Session wishes/пожелания по сессии */
+  sessionWishes: string;
+}
+
+export interface SessionBlock {
+  id: string;
+  title: string;
+  /** Miro framework name */
+  framework: string;
+  /** Estimated duration in minutes */
+  duration: string;
+  /** What this block achieves */
+  purpose: string;
+  /** Who participates */
+  participants: string;
+  /** Facilitator instructions */
+  instructions: string;
+  /** Required materials or tools */
+  materials: string[];
+  /** Color code for visual representation */
+  color: string;
+  /** Icon name for the block type */
+  icon: string;
+}
+
+export interface SessionStructure {
+  title: string;
+  goal: string;
+  totalDuration: string;
+  participants: string;
+  blocks: SessionBlock[];
+}
+
+export interface SaveSessionBody {
+  title: string;
+  briefTranscription: string;
+  brief: string;
+  sessionWishes: string;
+  structure: SessionStructure;
+}
+
+export interface SavedSession {
+  id: number;
+  title: string;
+  createdAt: string;
+  briefTranscription: string;
+  brief: string;
+  sessionWishes: string;
+  structure: SessionStructure;
+}
+
+export interface ApiError {
+  error: string;
+}
