@@ -13,6 +13,7 @@ import Methods from "@/pages/methods";
 import Scenarios from "@/pages/scenarios";
 import LspPage from "@/pages/lsp";
 import QuestionsPage from "@/pages/questions";
+import LibraryPage from "@/pages/library";
 
 const queryClient = new QueryClient();
 
@@ -20,6 +21,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
+      <Route path="/library" component={LibraryPage} />
       <Route path="/methods" component={Methods} />
       <Route path="/scenarios" component={Scenarios} />
       <Route path="/lsp" component={LspPage} />

@@ -13,10 +13,7 @@ import {
 
 const NAV = [
   { href: "/", label: "Генерация", exact: true },
-  { href: "/questions", label: "Вопросы" },
-  { href: "/methods", label: "Методы" },
-  { href: "/scenarios", label: "Сценарии" },
-  { href: "/lsp", label: "LEGO SP" },
+  { href: "/library", label: "Библиотека" },
   { href: "/history", label: "Мои сценарии" },
 ];
 
@@ -37,7 +34,7 @@ function NavLink({
     <Link
       href={href}
       onClick={onClick}
-      className={`px-2.5 py-1.5 rounded-md text-sm font-medium transition-colors whitespace-nowrap ${
+      className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors whitespace-nowrap ${
         isActive
           ? "bg-secondary text-secondary-foreground"
           : "text-muted-foreground hover:bg-secondary/50 hover:text-foreground"
@@ -57,31 +54,31 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <header className="border-b bg-card sticky top-0 z-10">
         <div className="container mx-auto px-3 h-14 flex items-center gap-2">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-1.5 shrink-0 mr-1">
+          <Link href="/" className="flex items-center gap-1.5 shrink-0 mr-2">
             <div className="bg-primary text-primary-foreground p-1.5 rounded-md">
               <LayoutDashboard className="w-4 h-4" />
             </div>
           </Link>
 
-          {/* Desktop nav */}
-          <nav className="hidden xl:flex items-center gap-0.5 flex-1">
+          {/* Desktop nav — visible from sm (640px) */}
+          <nav className="hidden sm:flex items-center gap-0.5 flex-1">
             {NAV.map((n) => (
               <NavLink key={n.href} {...n} />
             ))}
           </nav>
 
-          {/* Spacer for non-xl */}
-          <div className="flex-1 xl:hidden" />
+          {/* Spacer for mobile only */}
+          <div className="flex-1 sm:hidden" />
 
           {/* Auth buttons — desktop */}
-          <div className="hidden xl:flex items-center gap-1">
+          <div className="hidden sm:flex items-center gap-1">
             {!isLoading &&
               (user ? (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button variant="ghost" size="sm" className="flex items-center gap-1.5">
                       <User className="w-4 h-4" />
-                      <span className="max-w-24 truncate text-sm">{user.name}</span>
+                      <span className="max-w-28 truncate text-sm">{user.name}</span>
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
@@ -116,9 +113,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
               ))}
           </div>
 
-          {/* Hamburger — all screens < xl */}
+          {/* Hamburger — mobile only (< 640px) */}
           <button
-            className="xl:hidden flex items-center justify-center w-9 h-9 rounded-md hover:bg-muted transition-colors"
+            className="sm:hidden flex items-center justify-center w-9 h-9 rounded-md hover:bg-muted transition-colors"
             onClick={() => setMobileOpen((v) => !v)}
             aria-label="Меню"
           >
@@ -126,9 +123,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </button>
         </div>
 
-        {/* Mobile dropdown menu */}
+        {/* Mobile dropdown (< 640px only) */}
         {mobileOpen && (
-          <div className="xl:hidden border-t bg-card px-3 py-3 space-y-1">
+          <div className="sm:hidden border-t bg-card px-3 py-3 space-y-1">
             {NAV.map((n) => (
               <NavLink key={n.href} {...n} onClick={() => setMobileOpen(false)} />
             ))}
@@ -136,9 +133,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
               {!isLoading &&
                 (user ? (
                   <div className="space-y-1">
-                    <p className="px-2.5 text-xs text-muted-foreground">{user.email}</p>
+                    <p className="px-3 text-xs text-muted-foreground">{user.email}</p>
                     <button
-                      className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-sm font-medium text-destructive hover:bg-destructive/10 transition-colors"
+                      className="w-full flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium text-destructive hover:bg-destructive/10 transition-colors"
                       onClick={() => { logout(); setMobileOpen(false); }}
                     >
                       <LogOut className="w-4 h-4" /> Выйти

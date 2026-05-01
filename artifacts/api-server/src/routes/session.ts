@@ -365,6 +365,65 @@ sessionRouter.patch("/session/history/:id", async (req, res) => {
   });
 });
 
+sessionRouter.post("/session/extract-invite", async (req, res) => {
+  const { briefTranscription, brief, sessionWishes } = req.body as {
+    briefTranscription?: string;
+    brief?: string;
+    sessionWishes?: string;
+  };
+
+  const text = [
+    briefTranscription ? `РАСШИФРОВКА:\n${briefTranscription}` : "",
+    brief ? `БРИФ:\n${brief}` : "",
+    sessionWishes ? `ПОЖЕЛАНИЯ:\n${sessionWishes}` : "",
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+
+  if (!text.trim()) {
+    res.status(400).json({ error: "No content provided" });
+    return;
+  }
+
+  const completion = await openai.chat.completions.create({
+    model: "gpt-5.1",
+    max_completion_tokens: 1000,
+    messages: [
+      {
+        role: "system",
+        content: `Ты помощник, который извлекает организационные детали встречи из текста брифа или расшифровки.
+Верни ТОЛЬКО валидный JSON с полями (все строки, пустая строка "" если информации нет):
+{
+  "date": "дата встречи в формате YYYY-MM-DD или пустая строка",
+  "timeStart": "время начала в формате HH:MM или пустая строка",
+  "timeGather": "время сбора (обычно на 10–15 мин раньше начала) в формате HH:MM или пустая строка",
+  "place": "место проведения или ссылка на встречу, или пустая строка",
+  "workFormat": "одно из: miro, zoom, offline, или пустая строка",
+  "preparation": "что нужно подготовить участникам, или пустая строка"
+}
+Правила:
+- workFormat: если упоминается Miro → "miro", Zoom/Meet/Teams/онлайн → "zoom", офлайн/очно/переговорка → "offline"
+- Если дата не в формате YYYY-MM-DD, попробуй перевести. Если не можешь — верни пустую строку.
+- Не придумывай данные которых нет в тексте.`,
+      },
+      { role: "user", content: text },
+    ],
+    response_format: { type: "json_object" },
+  });
+
+  const raw = completion.choices[0]?.message?.content;
+  if (!raw) {
+    res.status(500).json({ error: "No AI response" });
+    return;
+  }
+
+  try {
+    res.json(JSON.parse(raw));
+  } catch {
+    res.status(500).json({ error: "Failed to parse AI response" });
+  }
+});
+
 sessionRouter.delete("/session/history/:id", async (req, res) => {
   const parsed = DeleteSessionParams.safeParse({ id: req.params.id });
   if (!parsed.success) {
