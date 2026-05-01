@@ -15,7 +15,7 @@ const NAV = [
   { href: "/methods", label: "Методы" },
   { href: "/scenarios", label: "Сценарии" },
   { href: "/lsp", label: "LEGO SP" },
-  { href: "/history", label: "История" },
+  { href: "/history", label: "Мои сценарии" },
 ];
 
 function NavLink({ href, label, exact }: { href: string; label: string; exact?: boolean }) {

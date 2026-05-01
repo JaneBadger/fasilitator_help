@@ -3,7 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { format } from "date-fns";
 import { ru } from "date-fns/locale";
-import { Trash2, FileText, Clock, Users, ArrowRight } from "lucide-react";
+import { Trash2, FileText, Clock, Users, ArrowRight, FileDown } from "lucide-react";
 
 import { Layout } from "@/components/layout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
@@ -21,6 +21,96 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import type { SessionStructure } from "@workspace/api-client-react";
+
+async function exportSessionPDF(structure: SessionStructure, toast: ReturnType<typeof useToast>["toast"]) {
+  const { jsPDF } = await import("jspdf");
+  const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+  const W = 210;
+  const margin = 16;
+  const cw = W - 2 * margin;
+  let y = margin;
+
+  const nl = (extra = 5) => { y += extra; };
+
+  const addLine = (
+    text: string,
+    opts: { size?: number; bold?: boolean; color?: [number, number, number]; maxW?: number } = {}
+  ) => {
+    const { size = 10, bold = false, color = [30, 30, 30], maxW = cw } = opts;
+    doc.setFontSize(size);
+    doc.setFont("helvetica", bold ? "bold" : "normal");
+    doc.setTextColor(...color);
+    const lines = doc.splitTextToSize(text, maxW) as string[];
+    lines.forEach((line) => {
+      if (y > 280) {
+        doc.addPage();
+        y = margin;
+      }
+      doc.text(line, margin, y);
+      y += size * 0.4 + 1.5;
+    });
+  };
+
+  doc.setFillColor(59, 91, 219);
+  doc.rect(0, 0, W, 36, "F");
+  doc.setFontSize(18);
+  doc.setFont("helvetica", "bold");
+  doc.setTextColor(255, 255, 255);
+  const titleLines = doc.splitTextToSize(structure.title || "Сессия", cw) as string[];
+  titleLines.forEach((l, i) => {
+    doc.text(l, margin, 14 + i * 8);
+  });
+  doc.setFontSize(9);
+  doc.setFont("helvetica", "normal");
+  doc.setTextColor(180, 200, 255);
+  doc.text(`${structure.totalDuration} · ${structure.participants}`, margin, 32);
+  y = 46;
+
+  addLine("Цель сессии", { size: 11, bold: true, color: [59, 91, 219] });
+  nl(1);
+  addLine(structure.goal, { size: 10 });
+  nl(8);
+
+  structure.blocks.forEach((block, idx) => {
+    if (y > 240) {
+      doc.addPage();
+      y = margin;
+    }
+    doc.setFillColor(245, 247, 255);
+    const blockH = 8;
+    doc.roundedRect(margin - 4, y - 5, cw + 8, blockH, 2, 2, "F");
+    doc.setFillColor(59, 91, 219);
+    doc.rect(margin - 4, y - 5, 3, blockH, "F");
+
+    doc.setFontSize(11);
+    doc.setFont("helvetica", "bold");
+    doc.setTextColor(30, 30, 30);
+    doc.text(`${idx + 1}. ${block.title}`, margin + 2, y);
+    doc.setFontSize(8);
+    doc.setFont("helvetica", "normal");
+    doc.setTextColor(100, 100, 120);
+    const meta = [block.framework, block.duration].filter(Boolean).join(" · ");
+    doc.text(meta, margin + 2, y + 4);
+    y += blockH + 3;
+
+    if (block.purpose) {
+      addLine("Цель блока:", { size: 9, bold: true, color: [80, 80, 100] });
+      addLine(block.purpose, { size: 9 });
+      nl(2);
+    }
+    if (block.instructions) {
+      addLine("Инструкции фасилитатору:", { size: 9, bold: true, color: [80, 80, 100] });
+      addLine(block.instructions, { size: 9 });
+      nl(2);
+    }
+    nl(4);
+  });
+
+  const safe = (structure.title || "session").replace(/[^a-zA-Zа-яА-Я0-9\s]/g, "").trim().replace(/\s+/g, "_");
+  doc.save(`${safe || "session"}.pdf`);
+  toast({ title: "PDF сохранён", description: `${safe || "session"}.pdf` });
+}
 
 export default function HistoryList() {
   const { data: sessions, isLoading, error } = useListSessions();
@@ -55,7 +145,7 @@ export default function HistoryList() {
       <div className="max-w-5xl mx-auto space-y-8">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-extrabold tracking-tight text-foreground">История сессий</h1>
+            <h1 className="text-3xl font-extrabold tracking-tight text-foreground">Мои сценарии</h1>
             <p className="text-muted-foreground mt-1">Просматривайте и управляйте сохранёнными структурами сессий.</p>
           </div>
           <Link href="/">
@@ -144,13 +234,24 @@ export default function HistoryList() {
                     </div>
                   </div>
                 </CardContent>
-                <CardFooter className="bg-muted/20 border-t p-4 flex gap-2">
+                <CardFooter className="bg-muted/20 border-t p-3 flex gap-2">
                   <Link href={`/history/${session.id}`} className="flex-1" data-testid={`link-view-session-${session.id}`}>
                     <Button variant="secondary" className="w-full font-semibold group-hover:bg-secondary/80">
                       Открыть карту
                       <ArrowRight className="w-4 h-4 ml-2" />
                     </Button>
                   </Link>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="text-muted-foreground hover:text-primary hover:bg-primary/10"
+                    title="Выгрузить в PDF"
+                    onClick={() => exportSessionPDF(session.structure, toast)}
+                    data-testid={`button-pdf-${session.id}`}
+                  >
+                    <FileDown className="w-4 h-4" />
+                    <span className="sr-only">Выгрузить в PDF</span>
+                  </Button>
                   <AlertDialog>
                     <AlertDialogTrigger asChild>
                       <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive hover:bg-destructive/10" data-testid={`button-delete-${session.id}`}>

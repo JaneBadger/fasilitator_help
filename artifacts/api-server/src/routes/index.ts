@@ -4,6 +4,7 @@ import sessionRouter from "./session";
 import authRouter from "./auth";
 import methodsRouter from "./methods";
 import lspRouter from "./lsp";
+import questionsRouter from "./questions";
 
 const router: IRouter = Router();
 
@@ -12,5 +13,6 @@ router.use(authRouter);
 router.use(methodsRouter);
 router.use(lspRouter);
 router.use(sessionRouter);
+router.use(questionsRouter);
 
 export default router;
