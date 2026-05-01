@@ -200,7 +200,7 @@ ${formatAddendum}
 
   const completion = await openai.chat.completions.create({
     model: "gpt-5.1",
-    max_completion_tokens: 8192,
+    max_completion_tokens: 32000,
     messages: [
       { role: "system", content: SYSTEM_PROMPT },
       { role: "user", content: userContent },
@@ -208,13 +208,46 @@ ${formatAddendum}
     response_format: { type: "json_object" },
   });
 
-  const content = completion.choices[0]?.message?.content;
-  if (!content) {
+  const rawContent = completion.choices[0]?.message?.content;
+  if (!rawContent) {
     res.status(500).json({ error: "No response from AI" });
     return;
   }
 
-  const structure = JSON.parse(content);
+  let structure: unknown;
+  try {
+    structure = JSON.parse(rawContent);
+  } catch {
+    // Response was truncated — try to recover by closing open brackets
+    let repaired = rawContent.trimEnd();
+    // Close any open string by appending a quote if last char isn't a delimiter
+    const lastChar = repaired[repaired.length - 1];
+    if (lastChar !== '"' && lastChar !== '}' && lastChar !== ']') {
+      repaired += '"';
+    }
+    // Count and close unclosed arrays/objects
+    let opens = 0;
+    let inStr = false;
+    for (let i = 0; i < repaired.length; i++) {
+      const c = repaired[i];
+      if (c === '"' && repaired[i - 1] !== '\\') inStr = !inStr;
+      if (!inStr) {
+        if (c === '{' || c === '[') opens++;
+        if (c === '}' || c === ']') opens--;
+      }
+    }
+    // Close any trailing comma before closing
+    repaired = repaired.replace(/,\s*$/, '');
+    for (let i = 0; i < opens; i++) repaired += i === 0 ? '}' : '}';
+
+    try {
+      structure = JSON.parse(repaired);
+    } catch {
+      res.status(500).json({ error: "AI ответ был обрезан. Попробуйте ещё раз." });
+      return;
+    }
+  }
+
   res.json(structure);
 });
 
