@@ -4,13 +4,14 @@ import { Layout } from "@/components/layout";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Clock, Users, ChevronDown, ChevronUp } from "lucide-react";
+import { Clock, Users, ChevronDown, ChevronUp, Zap } from "lucide-react";
 
 interface ScenarioBlock {
   title: string;
   framework: string;
   duration: string;
   purpose: string;
+  instructions?: string;
 }
 
 interface Scenario {
@@ -36,77 +37,69 @@ const CATEGORY_COLORS: Record<string, string> = {
   "Kickoff и запуск": "bg-blue-50 border-blue-200",
 };
 
-const BLOCK_COLORS = [
-  "bg-blue-100",
-  "bg-purple-100",
-  "bg-green-100",
-  "bg-orange-100",
-  "bg-pink-100",
-  "bg-teal-100",
-  "bg-yellow-100",
-  "bg-red-100",
+const BLOCK_ACCENT_COLORS = [
+  { bg: "bg-blue-50", border: "border-blue-200", badge: "bg-blue-100 text-blue-700", num: "bg-blue-100 text-blue-700" },
+  { bg: "bg-purple-50", border: "border-purple-200", badge: "bg-purple-100 text-purple-700", num: "bg-purple-100 text-purple-700" },
+  { bg: "bg-green-50", border: "border-green-200", badge: "bg-green-100 text-green-700", num: "bg-green-100 text-green-700" },
+  { bg: "bg-orange-50", border: "border-orange-200", badge: "bg-orange-100 text-orange-700", num: "bg-orange-100 text-orange-700" },
+  { bg: "bg-pink-50", border: "border-pink-200", badge: "bg-pink-100 text-pink-700", num: "bg-pink-100 text-pink-700" },
+  { bg: "bg-teal-50", border: "border-teal-200", badge: "bg-teal-100 text-teal-700", num: "bg-teal-100 text-teal-700" },
+  { bg: "bg-yellow-50", border: "border-yellow-200", badge: "bg-yellow-100 text-yellow-700", num: "bg-yellow-100 text-yellow-700" },
+  { bg: "bg-red-50", border: "border-red-200", badge: "bg-red-100 text-red-700", num: "bg-red-100 text-red-700" },
 ];
 
-export default function Scenarios() {
-  const [activeCategory, setActiveCategory] = useState<string | null>(null);
-
-  const { data, isLoading } = useQuery<{ categories: string[]; scenarios: Scenario[] }>({
-    queryKey: ["scenarios"],
-    queryFn: async () => {
-      const res = await fetch(`${BASE}/api/scenarios`, { credentials: "include" });
-      return res.json();
-    },
-    staleTime: Infinity,
-  });
-
-  const scenarios = data?.scenarios ?? [];
-  const categories = data?.categories ?? [];
-
-  const filtered = activeCategory
-    ? scenarios.filter((s) => s.category === activeCategory)
-    : scenarios;
+function BlockCard({ block, index }: { block: ScenarioBlock; index: number }) {
+  const [open, setOpen] = useState(false);
+  const colors = BLOCK_ACCENT_COLORS[index % BLOCK_ACCENT_COLORS.length];
 
   return (
-    <Layout>
-      <div className="max-w-5xl mx-auto space-y-6">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Сценарии сессий</h1>
-          <p className="text-muted-foreground mt-1">
-            Готовые сценарии для разных типов фасилитационных встреч
-          </p>
+    <div className={`rounded-lg border ${colors.border} ${colors.bg} overflow-hidden transition-all`}>
+      {/* Block header — always visible */}
+      <div className="flex items-start gap-3 p-3">
+        <span className={`text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${colors.num}`}>
+          {index + 1}
+        </span>
+        <div className="flex-1 min-w-0">
+          <p className="font-semibold text-sm leading-tight">{block.title}</p>
+          <div className="flex items-center gap-2 mt-1 flex-wrap">
+            <span className={`text-xs px-1.5 py-0.5 rounded font-medium ${colors.badge}`}>
+              {block.framework}
+            </span>
+            <span className="flex items-center gap-1 text-xs text-muted-foreground">
+              <Clock className="w-3 h-3" />
+              {block.duration}
+            </span>
+          </div>
+          <p className="text-xs text-foreground/70 mt-1.5 leading-relaxed">{block.purpose}</p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
-          <Button
-            variant={activeCategory === null ? "default" : "outline"}
-            size="sm"
-            onClick={() => setActiveCategory(null)}
+        {block.instructions && (
+          <button
+            onClick={() => setOpen((v) => !v)}
+            className="shrink-0 flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors mt-0.5 px-1.5 py-1 rounded hover:bg-black/5"
           >
-            Все
-          </Button>
-          {categories.map((cat) => (
-            <Button
-              key={cat}
-              variant={activeCategory === cat ? "default" : "outline"}
-              size="sm"
-              onClick={() => setActiveCategory(cat === activeCategory ? null : cat)}
-            >
-              {cat}
-            </Button>
-          ))}
-        </div>
-
-        {isLoading && (
-          <div className="text-center text-muted-foreground py-12">Загрузка сценариев...</div>
+            <Zap className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">{open ? "Скрыть" : "Инструкция"}</span>
+            {open ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+          </button>
         )}
-
-        <div className="grid gap-5">
-          {filtered.map((scenario) => (
-            <ScenarioCard key={scenario.id} scenario={scenario} />
-          ))}
-        </div>
       </div>
-    </Layout>
+
+      {/* Expandable instructions */}
+      {open && block.instructions && (
+        <div className="px-3 pb-3 pt-1 border-t border-current/10">
+          <div className="flex items-center gap-1.5 mb-2">
+            <Zap className="w-3.5 h-3.5 text-muted-foreground" />
+            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+              Инструкция фасилитатору
+            </span>
+          </div>
+          <div className="text-sm text-foreground/80 leading-relaxed whitespace-pre-line bg-white/60 rounded-lg p-3 border border-current/10">
+            {block.instructions}
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -162,21 +155,7 @@ function ScenarioCard({ scenario }: { scenario: Scenario }) {
         {expanded && (
           <div className="mt-3 space-y-2">
             {scenario.blocks.map((block, i) => (
-              <div
-                key={i}
-                className={`rounded-lg p-3 ${BLOCK_COLORS[i % BLOCK_COLORS.length]}`}
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <p className="font-medium text-sm">{block.title}</p>
-                    <p className="text-xs text-muted-foreground mt-0.5">
-                      {block.framework} · {block.duration}
-                    </p>
-                  </div>
-                  <span className="text-xs text-muted-foreground shrink-0">{block.duration}</span>
-                </div>
-                <p className="text-xs text-foreground/70 mt-1.5">{block.purpose}</p>
-              </div>
+              <BlockCard key={i} block={block} index={i} />
             ))}
           </div>
         )}
@@ -190,5 +169,68 @@ function ScenarioCard({ scenario }: { scenario: Scenario }) {
         </div>
       </CardContent>
     </Card>
+  );
+}
+
+export default function Scenarios() {
+  const [activeCategory, setActiveCategory] = useState<string | null>(null);
+
+  const { data, isLoading } = useQuery<{ categories: string[]; scenarios: Scenario[] }>({
+    queryKey: ["scenarios"],
+    queryFn: async () => {
+      const res = await fetch(`${BASE}/api/scenarios`, { credentials: "include" });
+      return res.json();
+    },
+    staleTime: Infinity,
+  });
+
+  const scenarios = data?.scenarios ?? [];
+  const categories = data?.categories ?? [];
+
+  const filtered = activeCategory
+    ? scenarios.filter((s) => s.category === activeCategory)
+    : scenarios;
+
+  return (
+    <Layout>
+      <div className="max-w-5xl mx-auto space-y-6">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">Сценарии сессий</h1>
+          <p className="text-muted-foreground mt-1">
+            Готовые сценарии для разных типов фасилитационных встреч. В каждом блоке — подробная инструкция фасилитатору.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant={activeCategory === null ? "default" : "outline"}
+            size="sm"
+            onClick={() => setActiveCategory(null)}
+          >
+            Все
+          </Button>
+          {categories.map((cat) => (
+            <Button
+              key={cat}
+              variant={activeCategory === cat ? "default" : "outline"}
+              size="sm"
+              onClick={() => setActiveCategory(cat === activeCategory ? null : cat)}
+            >
+              {cat}
+            </Button>
+          ))}
+        </div>
+
+        {isLoading && (
+          <div className="text-center text-muted-foreground py-12">Загрузка сценариев...</div>
+        )}
+
+        <div className="grid gap-5">
+          {filtered.map((scenario) => (
+            <ScenarioCard key={scenario.id} scenario={scenario} />
+          ))}
+        </div>
+      </div>
+    </Layout>
   );
 }
