@@ -41,23 +41,23 @@ export function Layout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <header className="border-b bg-card sticky top-0 z-10">
-        <div className="container mx-auto px-4 h-16 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 shrink-0">
-            <div className="bg-primary text-primary-foreground p-1.5 rounded-md">
+        <div className="container mx-auto px-4 h-16 grid grid-cols-[auto_1fr_auto] items-center gap-4">
+          <div className="flex items-center gap-2">
+            <div className="bg-primary text-primary-foreground p-1.5 rounded-md shrink-0">
               <LayoutDashboard className="w-5 h-5" />
             </div>
-            <span className="font-bold text-base tracking-tight hidden md:inline">
+            <span className="font-bold text-sm tracking-tight whitespace-nowrap hidden lg:inline">
               Планировщик сессий
             </span>
           </div>
 
-          <nav className="flex items-center gap-0.5 overflow-x-auto flex-1 justify-center">
+          <nav className="flex items-center gap-0.5 justify-center overflow-x-auto">
             {NAV.map((n) => (
               <NavLink key={n.href} {...n} />
             ))}
           </nav>
 
-          <div className="shrink-0">
+          <div className="flex justify-end">
             {isLoading ? null : user ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
