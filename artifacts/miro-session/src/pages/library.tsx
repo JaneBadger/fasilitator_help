@@ -342,30 +342,141 @@ function ScenarioCard({ scenario }: { scenario: Scenario }) {
   );
 }
 
+interface CommunitySession {
+  id: number; title: string; userId?: number;
+  createdAt: string;
+  structure: {
+    goal?: string; totalDuration?: string; participants?: string;
+    blocks?: Array<{ title: string; framework: string; duration: string; purpose: string; instructions?: string }>;
+  };
+}
+
+function CommunitySessionCard({ session }: { session: CommunitySession }) {
+  const [expanded, setExpanded] = useState(false);
+  const blocks = session.structure?.blocks ?? [];
+  return (
+    <Card className="border-2 border-slate-200 bg-slate-50 shadow-sm">
+      <CardHeader className="pb-3">
+        <div className="flex items-start justify-between gap-2">
+          <Badge variant="outline" className="text-xs w-fit">Сессия пользователя #{session.userId ?? "?"}</Badge>
+          <span className="text-xs text-muted-foreground shrink-0 flex items-center gap-1">
+            <Clock className="w-3.5 h-3.5" />{new Date(session.createdAt).toLocaleDateString("ru-RU")}
+          </span>
+        </div>
+        <CardTitle className="text-lg mt-1">{session.title}</CardTitle>
+        {session.structure?.goal && (
+          <div className="flex items-start gap-2 mt-2 bg-white/50 rounded-lg p-2.5 border border-current/10">
+            <Target className="w-4 h-4 shrink-0 mt-0.5 text-primary" />
+            <p className="text-sm">{session.structure.goal}</p>
+          </div>
+        )}
+      </CardHeader>
+      <CardContent className="pt-0">
+        {blocks.length > 0 && (
+          <div className="relative mb-3">
+            <div className="absolute left-[18px] top-0 bottom-0 w-px bg-border/60" aria-hidden />
+            <div className="space-y-1.5">
+              {blocks.map((block, i) => {
+                const colors = BLOCK_ACCENT_COLORS[i % BLOCK_ACCENT_COLORS.length];
+                return (
+                  <div key={i} className="flex items-center gap-3 relative">
+                    <span className={`relative z-10 text-xs font-bold w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border-2 ${colors.border} ${colors.bg} ${colors.num}`}>{i + 1}</span>
+                    <div className="flex-1 flex items-center justify-between gap-2 bg-white/60 border border-border/40 rounded-lg px-3 py-2 min-w-0">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="text-sm font-semibold truncate">{block.title}</span>
+                        <span className={`hidden sm:inline-flex text-xs px-1.5 py-0.5 rounded-full font-medium shrink-0 ${colors.badge}`}>{block.framework}</span>
+                      </div>
+                      <span className="flex items-center gap-1 text-xs text-muted-foreground shrink-0">
+                        <Clock className="w-3 h-3" />{block.duration}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+        <Button variant="outline" size="sm" className="w-full" onClick={() => setExpanded(!expanded)}>
+          {expanded ? <><ChevronUp className="w-4 h-4 mr-1.5" />Свернуть шаги</> : <><ChevronDown className="w-4 h-4 mr-1.5" />Раскрыть {blocks.length} блоков со шагами</>}
+        </Button>
+        {expanded && (
+          <div className="space-y-3 mt-3">
+            {blocks.map((block, i) => <SBlockCard key={i} block={block} index={i} />)}
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
 function ScenariosTab() {
+  const [subTab, setSubTab] = useState<"templates" | "community">("templates");
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
+
   const { data, isLoading } = useQuery<{ categories: string[]; scenarios: Scenario[] }>({
     queryKey: ["scenarios"],
     queryFn: async () => (await fetch(`${BASE}/api/scenarios`, { credentials: "include" })).json(),
     staleTime: 60_000,
   });
+
+  const { data: communityData, isLoading: communityLoading } = useQuery<{ sessions: CommunitySession[] }>({
+    queryKey: ["community-sessions"],
+    queryFn: async () => (await fetch(`${BASE}/api/session/community`, { credentials: "include" })).json(),
+    staleTime: 60_000,
+    enabled: subTab === "community",
+  });
+
   const scenarios = data?.scenarios ?? [];
   const categories = data?.categories ?? [];
   const filtered = activeCategory ? scenarios.filter((s) => s.category === activeCategory) : scenarios;
+  const communitySessions = communityData?.sessions ?? [];
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap gap-1.5">
-        <Button variant={activeCategory === null ? "default" : "outline"} size="sm" onClick={() => setActiveCategory(null)}>Все</Button>
-        {categories.map((cat) => (
-          <Button key={cat} variant={activeCategory === cat ? "default" : "outline"} size="sm"
-            onClick={() => setActiveCategory(cat === activeCategory ? null : cat)}>{cat}</Button>
-        ))}
+      {/* Sub-tab switcher */}
+      <div className="flex gap-1 bg-muted rounded-lg p-1 w-fit">
+        <button
+          onClick={() => setSubTab("templates")}
+          className={`px-3 py-1.5 rounded-md text-sm font-medium transition-all ${subTab === "templates" ? "bg-background shadow-sm text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+        >
+          📋 Шаблоны
+        </button>
+        <button
+          onClick={() => setSubTab("community")}
+          className={`px-3 py-1.5 rounded-md text-sm font-medium transition-all ${subTab === "community" ? "bg-background shadow-sm text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+        >
+          👥 Сценарии пользователей
+        </button>
       </div>
-      {isLoading && <div className="text-center text-muted-foreground py-12">Загрузка сценариев...</div>}
-      <div className="max-w-2xl space-y-4">
-        {filtered.map((scenario) => <ScenarioCard key={scenario.id} scenario={scenario} />)}
-      </div>
+
+      {subTab === "templates" && (
+        <>
+          <div className="flex flex-wrap gap-1.5">
+            <Button variant={activeCategory === null ? "default" : "outline"} size="sm" onClick={() => setActiveCategory(null)}>Все</Button>
+            {categories.map((cat) => (
+              <Button key={cat} variant={activeCategory === cat ? "default" : "outline"} size="sm"
+                onClick={() => setActiveCategory(cat === activeCategory ? null : cat)}>{cat}</Button>
+            ))}
+          </div>
+          {isLoading && <div className="text-center text-muted-foreground py-12">Загрузка сценариев...</div>}
+          <div className="max-w-2xl space-y-4">
+            {filtered.map((scenario) => <ScenarioCard key={scenario.id} scenario={scenario} />)}
+          </div>
+        </>
+      )}
+
+      {subTab === "community" && (
+        <div className="max-w-2xl space-y-4">
+          {communityLoading && <div className="text-center text-muted-foreground py-12">Загрузка...</div>}
+          {!communityLoading && communitySessions.length === 0 && (
+            <div className="text-center text-muted-foreground py-12 border-2 border-dashed rounded-xl">
+              <p className="text-lg font-semibold">Пока нет сценариев</p>
+              <p className="text-sm mt-1">Сгенерируйте первый дизайн сессии на странице «Генерация»</p>
+            </div>
+          )}
+          {communitySessions.map((s) => <CommunitySessionCard key={s.id} session={s} />)}
+        </div>
+      )}
     </div>
   );
 }

@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, LogIn, LogOut, UserPlus, User, Menu, X } from "lucide-react";
+import { LayoutDashboard, LogIn, LogOut, UserPlus, User, Menu, X, ShieldCheck } from "lucide-react";
 import { useAuth } from "@/contexts/auth-context";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,11 +11,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
+const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
+
 const NAV = [
-  { href: "/", label: "Генерация", exact: true },
-  { href: "/library", label: "Библиотека" },
-  { href: "/questions", label: "Вопросы" },
-  { href: "/history", label: "Мои сценарии" },
+  { href: "/", label: "Генерация", exact: true, public: true },
+  { href: "/library", label: "Библиотека", public: false },
+  { href: "/questions", label: "Вопросы", public: false },
+  { href: "/history", label: "Мои сценарии", public: false },
 ];
 
 function NavLink({
@@ -49,6 +51,19 @@ function NavLink({
 export function Layout({ children }: { children: React.ReactNode }) {
   const { user, isLoading, logout } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [location] = useLocation();
+  const trackedRef = useRef<string>("");
+
+  useEffect(() => {
+    if (location === trackedRef.current) return;
+    trackedRef.current = location;
+    fetch(`${BASE}/api/auth/track-visit`, {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ page: location }),
+    }).catch(() => {});
+  }, [location]);
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -88,6 +103,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
                       <p className="text-xs text-muted-foreground">{user.email}</p>
                     </div>
                     <DropdownMenuSeparator />
+                    {user.isAdmin && (
+                      <DropdownMenuItem asChild className="cursor-pointer">
+                        <Link href="/admin" className="flex items-center gap-2">
+                          <ShieldCheck className="w-4 h-4 text-amber-600" /> Панель администратора
+                        </Link>
+                      </DropdownMenuItem>
+                    )}
                     <DropdownMenuItem
                       className="text-destructive cursor-pointer"
                       onClick={() => logout()}

@@ -7,7 +7,7 @@ import {
   GetSessionParams,
   DeleteSessionParams,
 } from "@workspace/api-zod";
-import { eq } from "drizzle-orm";
+import { eq, desc } from "drizzle-orm";
 
 const sessionRouter = Router();
 
@@ -281,6 +281,7 @@ sessionRouter.post("/session/history", async (req, res) => {
   const [inserted] = await db
     .insert(sessionsTable)
     .values({
+      userId: req.session.userId ?? null,
       title,
       briefTranscription,
       brief,
@@ -442,6 +443,21 @@ sessionRouter.delete("/session/history/:id", async (req, res) => {
   }
 
   res.status(204).send();
+});
+
+sessionRouter.get("/session/community", async (req, res) => {
+  const sessions = await db
+    .select({
+      id: sessionsTable.id,
+      title: sessionsTable.title,
+      structure: sessionsTable.structure,
+      createdAt: sessionsTable.createdAt,
+      userId: sessionsTable.userId,
+    })
+    .from(sessionsTable)
+    .orderBy(desc(sessionsTable.createdAt))
+    .limit(50);
+  res.json({ sessions });
 });
 
 export default sessionRouter;

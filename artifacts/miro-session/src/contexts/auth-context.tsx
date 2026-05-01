@@ -1,17 +1,24 @@
 import { createContext, useContext, useCallback } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
-interface User {
+export interface User {
   id: number;
   name: string;
   email: string;
+  company?: string | null;
+  department?: string | null;
+  role?: string | null;
+  isAdmin?: boolean;
 }
 
 interface AuthContextValue {
   user: User | null;
   isLoading: boolean;
   login: (email: string, password: string) => Promise<void>;
-  register: (name: string, email: string, password: string) => Promise<void>;
+  register: (fields: {
+    name: string; email: string; password: string;
+    company?: string; department?: string; role?: string;
+  }) => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -54,10 +61,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await queryClient.invalidateQueries({ queryKey: ["auth-me"] });
   }, [queryClient]);
 
-  const register = useCallback(async (name: string, email: string, password: string) => {
+  const register = useCallback(async (fields: {
+    name: string; email: string; password: string;
+    company?: string; department?: string; role?: string;
+  }) => {
     await apiFetch("/api/auth/register", {
       method: "POST",
-      body: JSON.stringify({ name, email, password }),
+      body: JSON.stringify(fields),
     });
     await queryClient.invalidateQueries({ queryKey: ["auth-me"] });
   }, [queryClient]);

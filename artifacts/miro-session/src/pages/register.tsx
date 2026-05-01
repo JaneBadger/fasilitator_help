@@ -5,14 +5,31 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { LayoutDashboard, Loader2 } from "lucide-react";
 import { Link } from "wouter";
+
+const ROLES = [
+  "Фасилитатор",
+  "HR-специалист",
+  "Agile-коуч",
+  "Руководитель команды",
+  "Project Manager",
+  "Бизнес-аналитик",
+  "Тренер / Коуч",
+  "Консультант",
+  "Другое",
+];
 
 export default function Register() {
   const { register } = useAuth();
   const [, setLocation] = useLocation();
+
   const [name, setName] = useState("");
+  const [company, setCompany] = useState("");
+  const [department, setDepartment] = useState("");
   const [email, setEmail] = useState("");
+  const [role, setRole] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -22,7 +39,7 @@ export default function Register() {
     setError("");
     setLoading(true);
     try {
-      await register(name, email, password);
+      await register({ name, email, password, company, department, role });
       setLocation("/");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Ошибка регистрации");
@@ -39,7 +56,8 @@ export default function Register() {
         </div>
         <span className="font-bold text-lg tracking-tight">Планировщик сессий</span>
       </div>
-      <Card className="w-full max-w-sm">
+
+      <Card className="w-full max-w-md">
         <CardHeader>
           <CardTitle>Регистрация</CardTitle>
           <CardDescription>Создайте аккаунт фасилитатора</CardDescription>
@@ -47,50 +65,60 @@ export default function Register() {
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1.5">
-              <Label htmlFor="name">Имя</Label>
-              <Input
-                id="name"
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Ваше имя"
-                required
-                autoFocus
-              />
+              <Label htmlFor="name">ФИО <span className="text-destructive">*</span></Label>
+              <Input id="name" type="text" value={name} onChange={(e) => setName(e.target.value)}
+                placeholder="Иванов Иван Иванович" required autoFocus />
             </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="company">Компания</Label>
+                <Input id="company" type="text" value={company} onChange={(e) => setCompany(e.target.value)}
+                  placeholder="ООО «Ромашка»" />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="department">Отдел</Label>
+                <Input id="department" type="text" value={department} onChange={(e) => setDepartment(e.target.value)}
+                  placeholder="HR / Продукт" />
+              </div>
+            </div>
+
             <div className="space-y-1.5">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                required
-              />
+              <Label htmlFor="role">Роль</Label>
+              <Select value={role} onValueChange={setRole}>
+                <SelectTrigger id="role">
+                  <SelectValue placeholder="Выберите роль..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {ROLES.map((r) => (
+                    <SelectItem key={r} value={r}>{r}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
+
             <div className="space-y-1.5">
-              <Label htmlFor="password">Пароль</Label>
-              <Input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Минимум 6 символов"
-                minLength={6}
-                required
-              />
+              <Label htmlFor="email">Электронная почта <span className="text-destructive">*</span></Label>
+              <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)}
+                placeholder="ivan@company.ru" required />
             </div>
-            {error && <p className="text-sm text-destructive">{error}</p>}
+
+            <div className="space-y-1.5">
+              <Label htmlFor="password">Пароль <span className="text-destructive">*</span></Label>
+              <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)}
+                placeholder="Минимум 6 символов" minLength={6} required />
+            </div>
+
+            {error && <p className="text-sm text-destructive bg-destructive/10 rounded-md px-3 py-2">{error}</p>}
+
             <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+              {loading && <Loader2 className="w-4 h-4 animate-spin mr-2" />}
               Создать аккаунт
             </Button>
+
             <p className="text-sm text-center text-muted-foreground">
               Уже есть аккаунт?{" "}
-              <Link href="/login" className="text-primary hover:underline">
-                Войти
-              </Link>
+              <Link href="/login" className="text-primary hover:underline">Войти</Link>
             </p>
           </form>
         </CardContent>

@@ -1,8 +1,8 @@
-import { Switch, Route, Router as WouterRouter } from "wouter";
+import { Switch, Route, Router as WouterRouter, Redirect } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { AuthProvider } from "@/contexts/auth-context";
+import { AuthProvider, useAuth } from "@/contexts/auth-context";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
 import HistoryList from "@/pages/history-list";
@@ -14,20 +14,29 @@ import Scenarios from "@/pages/scenarios";
 import LspPage from "@/pages/lsp";
 import QuestionsPage from "@/pages/questions";
 import LibraryPage from "@/pages/library";
+import AdminPage from "@/pages/admin";
 
 const queryClient = new QueryClient();
+
+function ProtectedRoute({ component: Component }: { component: React.ComponentType }) {
+  const { user, isLoading } = useAuth();
+  if (isLoading) return null;
+  if (!user) return <Redirect to="/register" />;
+  return <Component />;
+}
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
-      <Route path="/library" component={LibraryPage} />
-      <Route path="/methods" component={Methods} />
-      <Route path="/scenarios" component={Scenarios} />
-      <Route path="/lsp" component={LspPage} />
-      <Route path="/questions" component={QuestionsPage} />
-      <Route path="/history" component={HistoryList} />
-      <Route path="/history/:id" component={ViewSession} />
+      <Route path="/library"><ProtectedRoute component={LibraryPage} /></Route>
+      <Route path="/methods"><ProtectedRoute component={Methods} /></Route>
+      <Route path="/scenarios"><ProtectedRoute component={Scenarios} /></Route>
+      <Route path="/lsp"><ProtectedRoute component={LspPage} /></Route>
+      <Route path="/questions"><ProtectedRoute component={QuestionsPage} /></Route>
+      <Route path="/history"><ProtectedRoute component={HistoryList} /></Route>
+      <Route path="/history/:id"><ProtectedRoute component={ViewSession} /></Route>
+      <Route path="/admin"><ProtectedRoute component={AdminPage} /></Route>
       <Route path="/login" component={Login} />
       <Route path="/register" component={Register} />
       <Route component={NotFound} />

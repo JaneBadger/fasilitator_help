@@ -27,6 +27,7 @@ export const CATEGORIES = [
   "Ретроспективы",
   "Командное развитие",
   "Закрытие",
+  "Приёмы устранения противоречий",
 ];
 
 export const METHODS: Method[] = [
