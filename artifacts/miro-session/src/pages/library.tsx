@@ -19,6 +19,7 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   Search, Clock, Users, ChevronRight, ChevronDown, ChevronUp, Zap,
   BookOpen, Lightbulb, Blocks, Sparkles, CheckCircle2, Loader2,
+  Target, ListOrdered, Eye, ArrowRight,
 } from "lucide-react";
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
@@ -210,31 +211,60 @@ const BLOCK_ACCENT_COLORS = [
 function SBlockCard({ block, index }: { block: ScenarioBlock; index: number }) {
   const [open, setOpen] = useState(false);
   const colors = BLOCK_ACCENT_COLORS[index % BLOCK_ACCENT_COLORS.length];
+  const steps = block.instructions
+    ? block.instructions.split(/\n/).filter((s) => s.trim())
+    : [];
+
   return (
-    <div className={`rounded-lg border ${colors.border} ${colors.bg} overflow-hidden`}>
-      <div className="flex items-start gap-3 p-3">
-        <span className={`text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${colors.num}`}>{index + 1}</span>
+    <div className={`rounded-xl border-2 ${colors.border} ${colors.bg} overflow-hidden shadow-sm`}>
+      {/* Header strip */}
+      <div className={`flex items-center gap-3 px-4 py-3 border-b ${colors.border} bg-white/40`}>
+        <span className={`text-lg font-black w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${colors.num}`}>
+          {index + 1}
+        </span>
         <div className="flex-1 min-w-0">
-          <p className="font-semibold text-sm leading-tight">{block.title}</p>
-          <div className="flex items-center gap-2 mt-1 flex-wrap">
-            <span className={`text-xs px-1.5 py-0.5 rounded font-medium ${colors.badge}`}>{block.framework}</span>
-            <span className="flex items-center gap-1 text-xs text-muted-foreground"><Clock className="w-3 h-3" />{block.duration}</span>
+          <p className="font-bold text-base leading-tight">{block.title}</p>
+          <div className="flex items-center gap-3 mt-0.5 flex-wrap">
+            <span className={`text-xs px-2 py-0.5 rounded-full font-semibold ${colors.badge}`}>
+              {block.framework}
+            </span>
+            <span className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
+              <Clock className="w-3.5 h-3.5" />{block.duration}
+            </span>
           </div>
-          <p className="text-xs text-foreground/70 mt-1.5 leading-relaxed">{block.purpose}</p>
         </div>
-        {block.instructions && (
-          <button onClick={() => setOpen((v) => !v)}
-            className="shrink-0 flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors mt-0.5 px-1.5 py-1 rounded hover:bg-black/5">
-            <Zap className="w-3.5 h-3.5" />
-            {open ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
-          </button>
-        )}
       </div>
-      {open && block.instructions && (
-        <div className="px-3 pb-3 pt-1 border-t border-current/10">
-          <p className="text-sm text-foreground/80 leading-relaxed whitespace-pre-line bg-white/60 rounded-lg p-3 border border-current/10">
-            {block.instructions}
-          </p>
+
+      {/* Purpose */}
+      <div className="px-4 pt-3 pb-2 flex items-start gap-2">
+        <Target className="w-4 h-4 shrink-0 mt-0.5 text-current opacity-60" />
+        <p className="text-sm font-medium text-foreground/80 leading-relaxed">{block.purpose}</p>
+      </div>
+
+      {/* Steps preview — первые 3 шага всегда видны */}
+      {steps.length > 0 && (
+        <div className="px-4 pb-3 space-y-1.5">
+          <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-foreground/50 mb-2">
+            <ListOrdered className="w-3.5 h-3.5" />Шаги
+          </div>
+          {steps.slice(0, open ? steps.length : 3).map((step, i) => (
+            <div key={i} className="flex items-start gap-2 bg-white/60 rounded-lg px-3 py-2 border border-white/80">
+              <span className={`text-xs font-bold w-5 h-5 rounded-md flex items-center justify-center shrink-0 mt-0.5 ${colors.badge}`}>
+                {i + 1}
+              </span>
+              <p className="text-sm leading-snug text-foreground/85">{step.replace(/^\d+\.\s*/, "")}</p>
+            </div>
+          ))}
+          {steps.length > 3 && (
+            <button
+              onClick={() => setOpen((v) => !v)}
+              className={`w-full flex items-center justify-center gap-2 text-xs font-semibold py-2 mt-1 rounded-lg border ${colors.border} bg-white/40 hover:bg-white/70 transition-colors`}
+            >
+              {open
+                ? <><ChevronUp className="w-3.5 h-3.5" />Свернуть</>
+                : <><Eye className="w-3.5 h-3.5" />Ещё {steps.length - 3} шага</>}
+            </button>
+          )}
         </div>
       )}
     </div>
@@ -245,28 +275,53 @@ function ScenarioCard({ scenario }: { scenario: Scenario }) {
   const [expanded, setExpanded] = useState(false);
   const colorClass = SCENARIO_CATEGORY_COLORS[scenario.category] ?? "bg-slate-50 border-slate-200";
   return (
-    <Card className={`border ${colorClass}`}>
+    <Card className={`border-2 ${colorClass} shadow-sm`}>
       <CardHeader className="pb-3">
-        <Badge variant="outline" className="mb-2 text-xs w-fit">{scenario.category}</Badge>
-        <CardTitle className="text-lg">{scenario.title}</CardTitle>
-        <div className="flex items-center gap-4 text-sm text-muted-foreground">
-          <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" />{scenario.totalDuration}</span>
-          <span className="flex items-center gap-1"><Users className="w-3.5 h-3.5" />{scenario.groupSize}</span>
+        <div className="flex items-start justify-between gap-2">
+          <Badge variant="outline" className="text-xs w-fit">{scenario.category}</Badge>
+          <div className="flex items-center gap-3 text-xs text-muted-foreground shrink-0">
+            <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" />{scenario.totalDuration}</span>
+            <span className="flex items-center gap-1"><Users className="w-3.5 h-3.5" />{scenario.groupSize}</span>
+          </div>
         </div>
-        <CardDescription className="mt-2">{scenario.description}</CardDescription>
-        <p className="text-sm mt-2"><span className="font-medium">Цель: </span>{scenario.goal}</p>
+        <CardTitle className="text-xl mt-2">{scenario.title}</CardTitle>
+        <CardDescription className="mt-1.5 text-sm leading-relaxed">{scenario.description}</CardDescription>
+        <div className="flex items-start gap-2 mt-2 bg-white/50 rounded-lg p-2.5 border border-current/10">
+          <Target className="w-4 h-4 shrink-0 mt-0.5 text-primary" />
+          <p className="text-sm"><span className="font-semibold">Цель: </span>{scenario.goal}</p>
+        </div>
       </CardHeader>
+
+      {/* Block timeline strip */}
       <CardContent className="pt-0">
-        <Button variant="ghost" size="sm" className="w-full" onClick={() => setExpanded(!expanded)}>
+        <div className="flex items-center gap-1 mb-3 overflow-x-auto pb-1">
+          {scenario.blocks.map((block, i) => {
+            const colors = BLOCK_ACCENT_COLORS[i % BLOCK_ACCENT_COLORS.length];
+            return (
+              <div key={i} className="flex items-center gap-1 shrink-0">
+                <div className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border ${colors.border} ${colors.bg}`}>
+                  <span className={`text-xs font-bold w-4 h-4 rounded flex items-center justify-center ${colors.num}`}>{i + 1}</span>
+                  <span className="text-xs font-medium whitespace-nowrap max-w-[90px] truncate">{block.title}</span>
+                  <span className="text-xs text-muted-foreground whitespace-nowrap">{block.duration}</span>
+                </div>
+                {i < scenario.blocks.length - 1 && <ArrowRight className="w-3 h-3 text-muted-foreground shrink-0" />}
+              </div>
+            );
+          })}
+        </div>
+
+        <Button variant="outline" size="sm" className="w-full mb-3" onClick={() => setExpanded(!expanded)}>
           {expanded
-            ? <><ChevronUp className="w-4 h-4 mr-1.5" />Скрыть программу</>
-            : <><ChevronDown className="w-4 h-4 mr-1.5" />Показать программу ({scenario.blocks.length} блоков)</>}
+            ? <><ChevronUp className="w-4 h-4 mr-1.5" />Скрыть подробности блоков</>
+            : <><ChevronDown className="w-4 h-4 mr-1.5" />Раскрыть все {scenario.blocks.length} блока со шагами</>}
         </Button>
+
         {expanded && (
-          <div className="mt-3 space-y-2">
+          <div className="space-y-3">
             {scenario.blocks.map((block, i) => <SBlockCard key={i} block={block} index={i} />)}
           </div>
         )}
+
         <div className="flex flex-wrap gap-1.5 mt-3">
           {scenario.tags.map((tag) => <Badge key={tag} variant="secondary" className="text-xs">{tag}</Badge>)}
         </div>
@@ -510,8 +565,7 @@ const TABS = [
 ];
 
 export default function LibraryPage() {
-  const [, params] = useLocation();
-  const tab = (new URLSearchParams(params || "")).get("tab") || "methods";
+  const tab = (new URLSearchParams(typeof window !== "undefined" ? window.location.search : "")).get("tab") || "methods";
   const [activeTab, setActiveTab] = useState(tab);
 
   return (
