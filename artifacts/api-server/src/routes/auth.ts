@@ -37,10 +37,13 @@ authRouter.post("/auth/register", async (req, res) => {
   req.session.userEmail = user.email;
   req.session.isAdmin = user.isAdmin;
 
-  res.json({
-    id: user.id, name: user.name, email: user.email,
-    company: user.company, department: user.department, role: user.role,
-    isAdmin: user.isAdmin,
+  req.session.save((err) => {
+    if (err) { res.status(500).json({ error: "Ошибка сессии" }); return; }
+    res.json({
+      id: user.id, name: user.name, email: user.email,
+      company: user.company, department: user.department, role: user.role,
+      isAdmin: user.isAdmin,
+    });
   });
 });
 
@@ -70,10 +73,30 @@ authRouter.post("/auth/login", async (req, res) => {
   req.session.userEmail = user.email;
   req.session.isAdmin = user.isAdmin;
 
-  res.json({
-    id: user.id, name: user.name, email: user.email,
-    company: user.company, department: user.department, role: user.role,
-    isAdmin: user.isAdmin,
+  req.session.save((err) => {
+    if (err) { res.status(500).json({ error: "Ошибка сессии" }); return; }
+    res.json({
+      id: user.id, name: user.name, email: user.email,
+      company: user.company, department: user.department, role: user.role,
+      isAdmin: user.isAdmin,
+    });
+  });
+});
+
+authRouter.post("/auth/admin-login", (req, res) => {
+  const { key } = req.body as { key?: string };
+  const ADMIN_KEY = process.env.ADMIN_KEY ?? "165Adepah";
+  if (!key || key !== ADMIN_KEY) {
+    res.status(401).json({ error: "Неверный ключ доступа" });
+    return;
+  }
+  req.session.isAdmin = true;
+  req.session.userId = req.session.userId ?? undefined;
+  req.session.userName = req.session.userName ?? "Администратор";
+  req.session.userEmail = req.session.userEmail ?? "admin@system";
+  req.session.save((err) => {
+    if (err) { res.status(500).json({ error: "Ошибка сессии" }); return; }
+    res.json({ ok: true, isAdmin: true });
   });
 });
 
@@ -82,6 +105,13 @@ authRouter.post("/auth/logout", (req, res) => {
 });
 
 authRouter.get("/auth/me", async (req, res) => {
+  if (req.session.isAdmin && !req.session.userId) {
+    res.json({
+      id: 0, name: "Администратор", email: "admin@system",
+      company: null, department: null, role: "admin", isAdmin: true,
+    });
+    return;
+  }
   if (!req.session.userId) {
     res.status(401).json({ error: "Не авторизован" });
     return;

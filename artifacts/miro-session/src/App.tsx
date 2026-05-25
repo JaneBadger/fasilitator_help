@@ -15,6 +15,7 @@ import LspPage from "@/pages/lsp";
 import QuestionsPage from "@/pages/questions";
 import LibraryPage from "@/pages/library";
 import AdminPage from "@/pages/admin";
+import AdminLoginPage from "@/pages/admin-login";
 
 const queryClient = new QueryClient();
 
@@ -39,6 +40,7 @@ function Router() {
       <Route path="/admin"><ProtectedRoute component={AdminPage} /></Route>
       <Route path="/login" component={Login} />
       <Route path="/register" component={Register} />
+      <Route path="/admin-login" component={AdminLoginPage} />
       <Route component={NotFound} />
     </Switch>
   );
