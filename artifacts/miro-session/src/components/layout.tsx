@@ -78,9 +78,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
           {/* Desktop nav — visible from sm (640px) */}
           <nav className="hidden sm:flex items-center gap-0.5 flex-1">
-            {NAV.map((n) => (
+            {NAV.filter((n) => n.public || !!user).map((n) => (
               <NavLink key={n.href} {...n} />
             ))}
+            {user?.isAdmin && (
+              <NavLink href="/admin" label="Админ" />
+            )}
           </nav>
 
           {/* Spacer for mobile only */}
@@ -149,13 +152,17 @@ export function Layout({ children }: { children: React.ReactNode }) {
         {/* Mobile dropdown (< 640px only) */}
         {mobileOpen && (
           <div className="sm:hidden border-t bg-card px-3 py-3 space-y-1">
-            {NAV.map((n) => (
+            {NAV.filter((n) => n.public || !!user).map((n) => (
               <NavLink key={n.href} {...n} onClick={() => setMobileOpen(false)} />
             ))}
+            {user?.isAdmin && (
+              <NavLink href="/admin" label="Админ" onClick={() => setMobileOpen(false)} />
+            )}
             <div className="pt-2 border-t mt-2">
               {!isLoading &&
                 (user ? (
                   <div className="space-y-1">
+                    <p className="px-3 text-xs font-medium">{user.name}</p>
                     <p className="px-3 text-xs text-muted-foreground">{user.email}</p>
                     <button
                       className="w-full flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium text-destructive hover:bg-destructive/10 transition-colors"
